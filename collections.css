@@ -382,6 +382,11 @@
 .exampleBar svg {
   width: 16px;
 }
+.exampleFrame > .hint {
+  margin: 0;
+  padding: 10px 16px;
+  line-height: 1.5;
+}
 .exampleFrame pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

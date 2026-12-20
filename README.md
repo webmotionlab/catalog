@@ -19,7 +19,7 @@ Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse
 - Compare live examples in [Buttons](https://ui.dots.to/#buttons) or [Form fields](https://ui.dots.to/#inputs). Use **On this page** to jump to a specific example. The address bar updates to a shareable link such as [Split action](https://ui.dots.to/#buttons/split).
 - In [Application UI](https://ui.dots.to/#applications), compare 16 examples per collection. Try the [responsive masthead](https://ui.dots.to/#navigation/studio-nav) at 375 pixels, change a [lamp finish](https://ui.dots.to/#ecommerce/lamp-color), open a [session timeout prompt](https://ui.dots.to/#authentication/timeout-dialog) or switch the [sales chart](https://ui.dots.to/#dashboards/sales-view) between week and month. Authentication and checkout are local UI demonstrations. They use sample data, send no email and create no sessions or orders.
 - [Page sections](https://ui.dots.to/#blocks) have dedicated galleries. In [Hero sections](https://ui.dots.to/#heroes), switch to Grid to compare designs. In Gallery, the device controls narrow the preview to 640 or 375 pixels when space permits. The expanded preview also offers fixed widths on small screens.
-- The header theme switch updates the directory, gallery, grid, search, saved items, motion and playground previews. The choice is saved locally. In the expanded preview, choose **Site theme**, **Light (original)**, **Dark** or **Inverted**. Each example keeps its original source when copied. On browsers without CSS `light-dark()`, embedded examples retain their original colors.
+- The header theme switch updates the directory, gallery, grid, search, saved items, motion and playground previews. The choice is saved locally. In the expanded preview, choose **Site theme**, **Light (original)**, **Dark** or **Inverted**. Copied examples respond to your site’s theme independently of the preview palette. On browsers without CSS `light-dark()`, embedded examples retain their original colors.
 - Choose Code and select a format to inspect or copy it. Returning to Preview restores the original web source. Open the expanded preview for dependencies and installation notes.
 - States compares representative designs. Playground lets you adjust the label, size, color and corners of a standalone control. Copy HTML, Blade-compatible markup, a React component or a scoped Vue template. Add your own event handlers and application data. The presets are styling examples, separate from the complete recipes.
 - In [Motion](https://ui.dots.to/#motion), filter by engine and replay examples. Drag a CSS timeline to inspect a frame. Button effects run on replay. The system reduced-motion preference takes priority over playback.
@@ -38,7 +38,20 @@ Use Node 24 or 26. Open the Vite URL. No adjacent checkouts are required. Press 
 
 Categories narrow the collection. Within each checkbox group selections are alternatives. Filters across groups combine. Dependency and complexity describe the portable preview. License refers to the original source. See the selected source note for runtime peers and separate engine terms. Framework choices change the copied implementation. The frame always runs the portable version.
 
-For HTML and vanilla JS, paste the complete document into index.html. If a module uses a named engine, install that version and serve the file with Vite. TypeScript generates a document from a local package. React and Vue provide unstyled components. Blade needs the registered view namespace. Livewire needs the provider and server class. See the appropriate repository for the full setup.
+### Using copied code
+
+For HTML and vanilla JS, paste the default snippet into an existing page. Styles use CSS `@scope` and JavaScript queries target the example wrapper. Keep the wrapper and use a modern browser with `@scope` and `light-dark()` support. Scripts run when the HTML is parsed. Place examples containing their own form outside any existing form. If you reuse markup, keep HTML IDs and form names unique. For a standalone demo, choose **Full page** and save as index.html.
+
+The component inherits CSS `color-scheme`. The nearest `.dark`, `.light`, `data-theme="dark|light"` or `data-bs-theme="dark|light"` marker takes precedence. Change the marker in place to update mounted controls. No catalog theme setting is copied. If you use custom names, set the scheme on a parent in your own CSS.
+
+```css
+[data-skin="midnight"] { color-scheme: dark; }
+[data-skin="day"] { color-scheme: light; }
+```
+
+Standalone documents default to the system preference. Set the theme inside the document for iframes, since parent selectors do not cross document boundaries. Older browsers without `light-dark()` keep the original palette in Full page.
+
+ If a module uses a named engine, install that version and serve the file with Vite. TypeScript generates a document from a local package. React and Vue copies include theme styles around the original unstyled adapters. Blade needs the registered view namespace. Livewire needs the provider and server class. See the appropriate repository for the full setup.
 
 - [catalog](https://github.com/webmotionlab/catalog) — An interactive workshop for discovering, testing and copying WebMotionLab examples.
 - [laravel](https://github.com/webmotionlab/laravel) — Blade disclosure and a session-backed Livewire preference form.
@@ -50,7 +63,7 @@ For HTML and vanilla JS, paste the complete document into index.html. If a modul
 
 Use sibling checkouts with the names above. Edit a recipe or adapter in its owning project and test it. Assign every new ID to one group in one topic in sections.js. Keep existing IDs stable for bookmarks. Choose representative IDs from that topic for its highlights in main.js. The directory uses a custom thumbnail or the first highlight. Then run `node sync.mjs` here. Review and commit library.json alongside the matching change. It contains executable, trusted source. Never feed unreviewed content or user input to the frames. Keep engine versions in main.js aligned with package-lock.json. The preview loads local engine bundles from /engines and assumes the site root.
 
-Preview colors are applied only in the catalog. For new examples, check both themes. Keep the colors of charts and artwork meaningful. See `preview-theme.js` for preview-specific palette exceptions.
+The catalog generates theme-aware copies without modifying package source. Check the generated output in a separate page when editing recipes or framework variants. For new examples, check both themes. Keep the colors of charts and artwork meaningful. See `preview-theme.js` and `copy-source.js` for palette rules.
 
 Run `npm run build` and `npm test` with local Chrome. On Linux CI use `npx playwright install --with-deps chromium` and `CI=true npm test`. The suite covers responsive overflow, clipboard content, search, dialog dismissal, mounted controls, motion preferences and selected axe checks. Review the generated evidence images against docs/library.png. The desktop baseline is a visual reference. Browser font differences preclude exact pixel assertions.
 

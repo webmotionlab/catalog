@@ -3,6 +3,7 @@ import { siteTheme, supportsPreviewTheme, syncFrame, watchFrame } from "./previe
 import { tile, specimen, copy, preview, motionPlayer } from "./previews.js"
 import { indexLibrary, sections } from "./sections.js"
 import { records, variants } from "./library.json"
+import { sourceFor, placementNote } from "./copy-source.js"
 const $ = (id) => document.getElementById(id)
 const paths = {
   desktop: "M2 4h20v13H2zM12 17v4M8 21h8",
@@ -802,18 +803,8 @@ function draw() {
     trackSection()
   }
 }
-function sourceFor(r, format) {
-  if (format === "TypeScript") {
-    const lib = r.category === "Motion" ? "motion" : "elements"
-    return (
-      'import { documentFor } from "@webmotionlab/' +
-      lib +
-      '"\nconst html: string = documentFor("' +
-      r.id +
-      '")'
-    )
-  }
-  return variants[format] || r.source
+function formatsFor(r) {
+  return [r.tech, "Full page", ...r.formats, "TypeScript"]
 }
 function example(r) {
   const row = document.createElement("article")
@@ -826,7 +817,7 @@ function example(r) {
     ["tablet", "Tablet", "640px"],
     ["phone", "Phone", "375px"],
   ]
-  const formats = [r.tech, ...r.formats, "TypeScript"]
+  const formats = formatsFor(r)
   row.innerHTML = `
  <div class="exampleTitle"><h2 tabindex="-1">${r.title}</h2><a class="permalink" href="#${r.topic.id}/${r.id}" title="Link to ${r.title}" aria-label="Link to ${r.title}">${icon("link")}</a></div>
  <p>${r.description}</p>
@@ -843,7 +834,7 @@ function example(r) {
   <button class="icon save" title="Save example" aria-label="Save ${r.title}">${icon("Saved")}</button>
   <button class="quickcopy" title="Copy code" aria-label="Copy ${r.title}">${icon("copy")}<span>Copy</span></button>
  </div>
- <div class="demo"></div><pre hidden tabindex="0"><code></code></pre>
+ <div class="demo"></div><p class="hint" hidden></p><pre hidden tabindex="0"><code></code></pre>
  <output></output>
  </div>`
   row.setAttribute("aria-label", r.title)
@@ -886,7 +877,8 @@ function example(r) {
     source = find("code"),
     output = find("output")
   function updateSource() {
-    source.textContent = sourceFor(r, format.value)
+    source.textContent = sourceFor(r, format.value, variants)
+    find(".hint").textContent = [placementNote(r,format.value),"Follows your site's color-scheme, .dark / .light or data-theme."].filter(Boolean).join(" ")
     output.textContent = ""
   }
   format.onchange = updateSource
@@ -894,6 +886,7 @@ function example(r) {
   const modes = [find(".inlinePreview"), find(".inlineCode")]
   function view(code) {
     find("pre").hidden = !code
+    find(".hint").hidden = !code
     format.hidden = !code
     find(".demo").hidden = code
     find(".sizes").hidden = code
@@ -1006,7 +999,7 @@ const git = "https://github.com/webmotionlab/"
 const versions = { motion: "12.43.0", gsap: "3.15.1", animejs: "4.5.0" }
 function show(r, focusCode = false, inlineFormat) {
   $("modal-title").textContent = r.title
-  const options = [r.tech, ...r.formats, "TypeScript"]
+  const options = formatsFor(r)
   $("detail").innerHTML = `<p>${r.description}</p>
  <div class="tools"><label>Preview width<select id="width"><option value="100%">Fluid</option><option value="320px">320 px</option><option value="600px">600 px</option></select></label>
  <label>Palette<select id="palette"><option value="">Site theme</option><option value="light">Light (original)</option><option value="dark">Dark</option><option value="inverted">Inverted</option></select></label>
@@ -1050,7 +1043,7 @@ function show(r, focusCode = false, inlineFormat) {
         ? "bindings"
         : "laravel"
     $("origin").href = git + repo
-    $("source").textContent = sourceFor(r, v)
+    $("source").textContent = sourceFor(r, v, variants)
     $("note").textContent =
       {
         React:
@@ -1063,7 +1056,10 @@ function show(r, focusCode = false, inlineFormat) {
         Livewire:
           "Livewire 4 view · requires the Preferences class and provider in the Laravel repo.",
         TypeScript: "Document generator · install the local package first. ",
-      }[v] || "Save as index.html. "
+        "Full page": "Save as index.html. With no theme set, the page follows your system.",
+      }[v] || "Paste into an existing page with CSS @scope support. Choose Full page for a standalone demo."
+    if (placementNote(r,v)) $("note").textContent += " " + placementNote(r,v)
+    $("note").textContent += " Follows your site's color-scheme, .dark / .light or data-theme."
     if (v === "React" || v === "Vue")
       $("note").textContent +=
         " · Source tested with skipLibCheck enabled due to third-party declaration errors."
@@ -1114,7 +1110,8 @@ $("guide").onclick = () => {
   $("modal-title").textContent = "Using the library"
   $("detail").innerHTML =
     `<p>Choose a collection in the sidebar or Browse menu. All examples opens the full grid. Use the link next to an example title to share it. Preview width buttons simulate narrower screens. Open the expanded preview for setup requirements. Application UI includes local navigation, store, account and dashboard demos. These use sample data. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
- <h3>From preview to project</h3><ol><li>Choose HTML/CSS or JavaScript. Copy the full document and open it locally. Examples with a named engine use a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Use the disclosure or bookmark for React and Vue. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
+ <h3>From preview to project</h3><ol><li>Paste HTML/CSS or JavaScript into your page. The snippet uses CSS @scope to keep styles local. Choose Full page for a standalone document. Named engines need a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Use the disclosure or bookmark for React and Vue. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
+ <h3>Matching your theme</h3><p>Copied components inherit CSS <code>color-scheme</code>. A nearby <code>.dark</code>, <code>.light</code>, <code>data-theme</code> or <code>data-bs-theme</code> set to light or dark takes priority. For a custom theme switch, set <code>color-scheme: dark</code> or <code>color-scheme: light</code> on the component’s parent. Full pages follow your device by default. Frames have their own document, so set the theme inside the frame.</p>
  <h3>Install, update and contribute</h3>${["elements", "motion", "bindings", "laravel", "catalog"].map((x) => '<p><a href="' + git + x + '">' + x + " ↗</a></p>").join("")}`
   $("modal").showModal()
 }

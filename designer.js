@@ -1,4 +1,9 @@
-import { previewCss, siteTheme, supportsPreviewTheme } from "./preview-theme.js"
+import { themeRules } from "./copy-source.js"
+import {
+  adaptiveCss,
+  siteTheme,
+  supportsPreviewTheme,
+} from "./preview-theme.js"
 const colors = {
   Violet: "#5734d9",
   Blue: "#1859c6",
@@ -148,23 +153,33 @@ function specimen(id, config, state = "") {
       css += target + selector + "{" + rule + "}"
     }
   }
-  let preview = css
-  if (supportsPreviewTheme()) {
-    preview = previewCss(css).replace(
-      tint,
-      "light-dark(" + tint + ", color-mix(in srgb, " + ink + " 24%, #181925))",
-    )
-    // The sample focus ring sits on the canvas, independent of the chosen ink.
-    preview = preview.replace(
-      "outline:3px solid " + ink,
-      "outline:3px solid light-dark(" + ink + ", #c9caff)",
-    )
-    // Keep an Ink fill distinguishable from the track for every preset.
-    if (data) preview += ".wm-meter progress{color-scheme:only light}"
+  let preview = adaptiveCss(css).replace(
+    tint,
+    "light-dark(" + tint + ", color-mix(in srgb, " + ink + " 24%, #181925))",
+  )
+  // The sample focus ring sits on the canvas, independent of the chosen ink.
+  preview = preview.replace(
+    "outline:3px solid " + ink,
+    "outline:3px solid light-dark(" + ink + ", #c9caff)",
+  )
+  // Keep an Ink fill distinguishable from the track for every preset.
+  if (data) preview += ".wm-meter progress{color-scheme:only light}"
+  return {
+    markup,
+    preview: supportsPreviewTheme() ? preview : css,
+    adaptive: preview,
+    css,
   }
-  return { markup, preview, css: css.replaceAll("}", "}\n") }
 }
-function snippet({ markup, css }, format) {
+function snippet({ markup, css: original, adaptive }, format) {
+  const selector = "." + markup.match(/class="([^"]+)"/)[1]
+  const css =
+    themeRules(selector, format === "Vue") +
+    "\n" +
+    adaptive.replaceAll("}", "}\n") +
+    "@supports not (color: light-dark(white,black)){\n" +
+    original.replaceAll("}", "}\n") +
+    "}\n"
   if (format === "Vue")
     return (
       "<template>\n  " +

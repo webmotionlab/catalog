@@ -1,10 +1,16 @@
+import { verifyCopies } from "./verify-copy.mjs"
+import { sourceFor } from "./copy-source.js"
 import { indexLibrary, sections } from "./sections.js"
 import { chromium } from "playwright"
 import AxeBuilder from "@axe-core/playwright"
 import { readFile, mkdir } from "node:fs/promises"
 import assert from "node:assert/strict"
 import { createServer } from "vite"
-const { records } = JSON.parse(await readFile("library.json"))
+const { records, variants } = JSON.parse(await readFile("library.json"))
+function copied(id) {
+  const r = records.find((r) => r.id === id)
+  return sourceFor(r, r.tech, variants)
+}
 assert.equal(indexLibrary(records).length, records.length)
 assert.equal(
   new Set(sections.flatMap((s) => [s.id, ...s.topics.map((t) => t.id)])).size,
@@ -18,6 +24,7 @@ const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
 })
 try {
+  await verifyCopies(browser, records, variants)
   const context = await browser.newContext({
     permissions: ["clipboard-read", "clipboard-write"],
   })
@@ -237,7 +244,7 @@ try {
   await direct.click("[data-id=vinyl] .inlinePreview")
   assert.equal(
     await direct.textContent("[data-id=vinyl] code"),
-    records.find((r) => r.id === "vinyl").source,
+    copied("vinyl"),
   )
   await direct.setViewportSize({ width: 1440, height: 920 })
   await direct.goto(server.resolvedUrls.local[0] + "#buttons/press")
@@ -378,10 +385,7 @@ try {
   assert.notEqual(await paint(expanded), nightField)
   await page.selectOption("#palette", "")
   assert.equal(await paint(expanded), nightField)
-  assert.equal(
-    await page.textContent("#source"),
-    records.find((r) => r.id === "email").source,
-  )
+  assert.equal(await page.textContent("#source"), copied("email"))
   await page.click("#close")
   await page.click("#tabs button:text-is('Grid')")
   assert.equal(await paint(email), nightField)
@@ -627,7 +631,7 @@ try {
   await page.waitForSelector('[data-id="split"] output:not(:empty)')
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
-    records.find((r) => r.id === "split").source,
+    copied("split"),
   )
   await page.click("#tabs button:text-is('States')")
   assert.equal(await page.locator(".specimen").count(), 25)
@@ -658,6 +662,8 @@ try {
       code.includes("#087050") &&
         code.includes("class=4 Save &#38; &#60;publish&#62;"),
     )
+    assert.match(code, /light-dark\(/)
+    assert(code.includes("--wml-host-scheme"))
     if (format === "React") assert.equal(code.match(/className=/g)?.length, 3)
     if (format === "Vue") assert(code.includes("<style scoped>"))
   }
@@ -783,7 +789,7 @@ try {
     await page.waitForSelector("#feedback:not(:empty)")
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
-      r.source,
+      copied(r.id),
     )
     if (r.id === "studio-nav") {
       const menu = frame.getByRole("button", { name: "Menu" })

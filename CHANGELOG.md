@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Copied components now follow the host site's theme. HTML and JavaScript copies are scoped for existing pages. Select Full page for a standalone document. The Playground and available framework formats also respond to theme changes.
+
 The site theme now follows you into previews, including homepage tiles, live galleries, motion, and the playground. Switching themes preserves live input and playback position. Expanded previews support local palette overrides.
 
 Added Application UI with 16 examples each for Navigation, Ecommerce, Authentication and Dashboards. All 264 previous examples keep their original links.

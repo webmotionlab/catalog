@@ -1,5 +1,4 @@
-// Only transform the catalog's own preview styles. Source and clipboard
-// examples stay portable and keep their original art direction.
+// Shared palette for trusted recipe styles and generated snippets.
 const solid =
   /(^|[;{])(\s*)(background(?:-color)?|color|accent-color|outline-color|border(?:-(?:top|right|bottom|left|inline-start|inline-end))?(?:-color)?)\s*:\s*((?:\d+px solid )?)(#[\da-f]{3}(?:[\da-f]{3})?|white|black|var\(--ink\))(?=\s*[;}])/gi
 
@@ -16,8 +15,7 @@ export function supportsPreviewTheme() {
   return CSS.supports("color", "light-dark(white, black)")
 }
 
-export function previewCss(css) {
-  if (!supportsPreviewTheme()) return css
+export function adaptiveCss(css, fallback = false) {
   // Restrict changes to solid surfaces and ink. Keep SVGs, gradients,
   // transparency and button fills intact, including their hover states.
   return css.replace(solid, (rule, prefix, space, property, stroke, color) => {
@@ -38,7 +36,7 @@ export function previewCss(css) {
       night = "color-mix(in srgb, " + color + " 16%, #f5f5ff)"
     }
     return (
-      prefix +
+      (fallback ? rule + ";" : prefix) +
       space +
       property +
       ":" +
@@ -50,6 +48,10 @@ export function previewCss(css) {
       ")"
     )
   })
+}
+
+export function previewCss(css) {
+  return supportsPreviewTheme() ? adaptiveCss(css) : css
 }
 
 export function siteTheme() {
@@ -72,7 +74,7 @@ export function watchFrame(frame) {
 
 // Preserve color-coded artwork and data marks. Text over light artwork
 // needs dark ink even when the canvas itself switches to dark.
-const artwork = {
+export const artwork = {
   arc: "main i",
   "sales-view": ".bars i",
   "pin-action": "button::after",
