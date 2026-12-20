@@ -291,6 +291,40 @@ try {
       const r = records.find((r) => r.id === id)
       return exportSource(r, r.tech, {}, t)
     }
+    // Leave room for the default body margins on a 320px phone.
+    const narrow = document.createElement("div")
+    narrow.style.width = "304px"
+    document.body.append(narrow)
+    for (const id of [
+      "pricing",
+      "settings",
+      "fog-dots",
+      "slide-over",
+      "drop-down",
+      "grid-paper",
+      "dots-paper",
+    ]) {
+      const label = "W".repeat(80)
+      narrow.innerHTML = render(id, { label })
+      for (const animation of narrow.getAnimations({ subtree: true }))
+        animation.finish()
+      const target = [...narrow.querySelectorAll("h2,span,strong")].find((el) =>
+        el.textContent.includes(label),
+      )
+      if (!target) throw Error(id + " missing custom label")
+      for (
+        let box = target;
+        box !== narrow.parentElement;
+        box = box.parentElement
+      ) {
+        if (
+          box.scrollWidth > box.clientWidth + 1 ||
+          box.scrollHeight > box.clientHeight + 1
+        )
+          throw Error(id + " clipped custom label on " + box.tagName)
+      }
+    }
+    narrow.remove()
     host.innerHTML =
       render("primary", { primary: "#116252" }) +
       render("primary", { primary: "#7436aa" })
@@ -610,6 +644,18 @@ try {
               .textContent.includes("Not following")
           )
             throw Error("Caption")
+          if (id.endsWith("-optional-notes")) {
+            const field = el.querySelector("textarea")
+            const hint = document.getElementById(
+              field.getAttribute("aria-describedby"),
+            )
+            if (
+              !hint ||
+              !el.contains(hint) ||
+              hint.textContent !== "140 characters left"
+            )
+              throw Error(id + " missing counter description")
+          }
           if (id === "progress") {
             const label = el
               .querySelector("[role=progressbar]")

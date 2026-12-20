@@ -796,6 +796,99 @@ try {
       await page.evaluate(() => navigator.clipboard.readText()),
       copied(r.id),
     )
+    if (r.id === "display-density") {
+      await page.selectOption("#width", "320px")
+      const listHeight = () =>
+        frame.locator("ul").evaluate((el) => el.offsetHeight)
+      const before = await listHeight()
+      await frame.getByLabel("Airy").check()
+      assert((await listHeight()) > before)
+      assert(
+        await frame
+          .locator("fieldset")
+          .evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth &&
+              [...el.querySelectorAll("label")].every(
+                (l) => l.scrollWidth <= l.clientWidth,
+              ),
+          ),
+      )
+      await page.selectOption("#width", { index: 0 })
+    }
+    if (r.id === "slide-over") {
+      await page.selectOption("#width", "320px")
+      assert(
+        await frame.locator("main").evaluate(async (panel) => {
+          await Promise.all(
+            panel.getAnimations({ subtree: true }).map((a) => a.finished),
+          )
+          const b = panel.getBoundingClientRect()
+          return [...panel.querySelectorAll("h2,p")].every((el) => {
+            const box = el.getBoundingClientRect()
+            return (
+              box.left >= b.left &&
+              box.right <= b.right &&
+              el.scrollWidth <= el.clientWidth
+            )
+          })
+        }),
+      )
+      await page.selectOption("#width", { index: 0 })
+    }
+    if (r.id === "split-editor") {
+      await frame.locator("input").fill("## Autumn")
+      await frame.locator("textarea").fill("<b>Rain</b>")
+      assert.equal(await frame.locator("h2").textContent(), "Autumn")
+      assert.equal(await frame.locator("p").textContent(), "<b>Rain</b>")
+    }
+    if (r.group === "Optional notes") {
+      const field = frame.locator("textarea")
+      const box = frame.getByRole("checkbox")
+      assert(await field.isDisabled())
+      await box.check()
+      await field.fill("test")
+      assert.equal(
+        await frame.locator("#remaining").textContent(),
+        "136 characters left",
+      )
+      await box.uncheck()
+      assert((await field.isDisabled()) && (await field.isHidden()))
+    }
+    if (r.group === "Spend target") {
+      const slider = frame.getByRole("slider", {
+        name: "Quantity",
+        exact: true,
+      })
+      await slider.press("End")
+      assert.equal(await slider.inputValue(), "5")
+      const max = await frame.locator("progress").evaluate((el) => el.max)
+      assert.equal(
+        await frame.locator("strong").textContent(),
+        "Subtotal €" + (max / 3) * 5,
+      )
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "Free delivery unlocked",
+      )
+      await slider.press("Home")
+      assert.equal(await slider.inputValue(), "1")
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "€" + (max / 3) * 2 + " to free delivery",
+      )
+    }
+    if (r.group === "Command tiles" || r.group === "Breadcrumb") {
+      const targets = await frame
+        .locator("nav a")
+        .evaluateAll(
+          (links) =>
+            links.filter(
+              (a) => a.hash && document.getElementById(a.hash.slice(1)),
+            ).length,
+        )
+      assert.equal(targets, r.group === "Command tiles" ? 3 : 2)
+    }
     if (r.project && !/@keyframes|transition:|\.animate\(/.test(r.source)) {
       // Static and live snapshots are checked for every collection above.
       assert.equal(await frame.locator("article").count(), 1, r.id)

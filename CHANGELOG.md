@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Updated 55 examples and added browser checks for narrow layouts, navigation links, optional fields, delivery thresholds and live text previews.
+
 Added category shortcuts and project filters. The catalog loads example source by collection. The 600 additional examples cover 100 pattern groups in six contexts each.
 
 Added 72 examples across eight collections. Customize previews, save styles locally and copy each example in Tailwind, React JSX or Vue SFC format. The existing package bindings remain available.

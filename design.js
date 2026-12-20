@@ -198,6 +198,12 @@ export function designCss(t, recipe) {
       " :is(button,input,textarea,select,p,label,section,article,summary,main,div,h1,h2,h3,strong,legend,caption,blockquote)",
     t.size && "font-size:" + scales[t.size],
   )
+  // Custom labels may be unbroken strings up to 80 characters long.
+  if (t.label) {
+    rule(root, "overflow-wrap:anywhere")
+    if (recipe?.id === "fog-dots")
+      rule(root + " main", "height:auto", "min-height:210px")
+  }
   if (recipe?.id === "password" && (t.spacing || t.font || t.size)) {
     rule(
       root + " section",

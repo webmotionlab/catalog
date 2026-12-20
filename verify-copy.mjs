@@ -207,6 +207,31 @@ export async function verifyCopies(browser, records, variants) {
     await page.keyboard.press("Alt+j")
     const dates = await page.locator("output").allTextContents()
     assert(dates[0] && !dates[1])
+    const notes = records.filter((r) => r.group === "Optional notes")
+    assert.equal(notes.length, 6)
+    await mount(
+      '<span id="remaining">Host</span>' +
+        notes.map((r) => copy(r.id)).join(""),
+    )
+    for (const r of notes) {
+      const widget = page.locator(".wml-" + r.id)
+      await widget.getByRole("checkbox").check()
+      const field = widget.locator("textarea")
+      await field.fill("test")
+      assert.equal(
+        await field.evaluate(
+          (el) =>
+            document.getElementById(el.getAttribute("aria-describedby"))
+              ?.textContent,
+        ),
+        "136 characters left",
+      )
+    }
+    await mount(copy("avatar-file"))
+    assert.equal(
+      await page.getByLabel("Choose an image", { exact: true }).count(),
+      1,
+    )
     await mount(copy("review"))
     await page.click(".wml-review > button")
     await page.click('[value="cancel"]')

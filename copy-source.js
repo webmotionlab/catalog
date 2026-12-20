@@ -259,6 +259,7 @@ function component(r, css, customized) {
       "for",
       "aria-controls",
       "aria-labelledby",
+      "aria-describedby",
       "popovertarget",
     ]) {
       result = result.replaceAll(
