@@ -1,3 +1,17 @@
+import collections from "./collections.json" with { type: "json" }
+const additions = [
+  ["wayfinding", "Wayfinding", "Site navigation"],
+  ["forms", "Forms", "Forms"],
+  ["reports", "Reports", "Dashboards & reports"],
+  ["storefronts", "Commerce", "Storefronts"],
+  ["landing", "Landing", "Landing pages"],
+].map(([id, category, title]) => ({
+  id,
+  category,
+  title,
+  wide: true,
+  topics: collections.filter((t) => t.categoryName === category),
+}))
 export const sections = [
   {
     id: "components",
@@ -424,6 +438,7 @@ export const sections = [
       },
     ],
   },
+  ...additions,
   {
     id: "motion",
     category: "Motion",

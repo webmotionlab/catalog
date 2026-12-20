@@ -1,0 +1,85 @@
+.section-index {
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 32px;
+}
+.section-index a {
+  font-size: 13px;
+  font-weight: 550;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 8px 11px;
+  background: var(--panel);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+.section-index svg {
+  width: 15px;
+  height: 15px;
+  color: var(--purple);
+}
+.section-index a:hover {
+  background: var(--tint);
+  color: var(--purple);
+}
+#options .project-choice {
+  font-size: 13px;
+  color: var(--dim);
+  margin-left: auto;
+}
+#options .project-choice select {
+  font-size: 13px;
+  height: 36px;
+}
+.page-card .thumb iframe,
+.page-card .scene iframe {
+  width: 300%;
+  height: 300%;
+  transform: scale(0.33333);
+  transform-origin: top left;
+}
+.page-card .thumb iframe {
+  width: 440%;
+  height: 440%;
+  transform: scale(0.22727);
+}
+#modal .stage iframe.page-demo {
+  height: clamp(380px, 66dvh, 800px);
+}
+#grid [role="status"] {
+  color: var(--dim);
+}
+#cats .group svg {
+  flex-shrink: 0;
+}
+#cats .group {
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .section-index {
+    gap: 6px;
+    margin-bottom: 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .section-index a {
+    font-size: 12px;
+    padding: 8px 5px;
+    line-height: 1.2;
+  }
+  .section-index svg {
+    flex-shrink: 0;
+  }
+  #options .project-choice {
+    margin-left: 0;
+  }
+  .page-card .thumb iframe {
+    width: 600%;
+    height: 600%;
+    transform: scale(0.16667);
+  }
+}

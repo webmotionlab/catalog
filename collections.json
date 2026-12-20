@@ -1,0 +1,962 @@
+[
+  {
+    "id": "site-menus",
+    "title": "Site menus",
+    "categoryName": "Wayfinding",
+    "standard": true,
+    "groups": {
+      "Masthead": [
+        "site-menus-index-press-masthead",
+        "site-menus-valley-club-masthead",
+        "site-menus-nori-radio-masthead",
+        "site-menus-phase-studio-masthead",
+        "site-menus-june-garden-masthead",
+        "site-menus-type-foundry-masthead"
+      ],
+      "Mega menu": [
+        "site-menus-index-press-mega-menu",
+        "site-menus-valley-club-mega-menu",
+        "site-menus-nori-radio-mega-menu",
+        "site-menus-phase-studio-mega-menu",
+        "site-menus-june-garden-mega-menu",
+        "site-menus-type-foundry-mega-menu"
+      ],
+      "Compact menu": [
+        "site-menus-index-press-compact-menu",
+        "site-menus-valley-club-compact-menu",
+        "site-menus-nori-radio-compact-menu",
+        "site-menus-phase-studio-compact-menu",
+        "site-menus-june-garden-compact-menu",
+        "site-menus-type-foundry-compact-menu"
+      ],
+      "Section switch": [
+        "site-menus-index-press-section-switch",
+        "site-menus-valley-club-section-switch",
+        "site-menus-nori-radio-section-switch",
+        "site-menus-phase-studio-section-switch",
+        "site-menus-june-garden-section-switch",
+        "site-menus-type-foundry-section-switch"
+      ],
+      "Footer map": [
+        "site-menus-index-press-footer-map",
+        "site-menus-valley-club-footer-map",
+        "site-menus-nori-radio-footer-map",
+        "site-menus-phase-studio-footer-map",
+        "site-menus-june-garden-footer-map",
+        "site-menus-type-foundry-footer-map"
+      ]
+    }
+  },
+  {
+    "id": "workspace-nav",
+    "title": "Workspace navigation",
+    "categoryName": "Wayfinding",
+    "standard": true,
+    "groups": {
+      "Side rail": [
+        "workspace-nav-studio-desk-side-rail",
+        "workspace-nav-reading-room-side-rail",
+        "workspace-nav-dispatch-hub-side-rail",
+        "workspace-nav-support-desk-side-rail",
+        "workspace-nav-sound-lab-side-rail",
+        "workspace-nav-build-room-side-rail"
+      ],
+      "Quick finder": [
+        "workspace-nav-studio-desk-quick-finder",
+        "workspace-nav-reading-room-quick-finder",
+        "workspace-nav-dispatch-hub-quick-finder",
+        "workspace-nav-support-desk-quick-finder",
+        "workspace-nav-sound-lab-quick-finder",
+        "workspace-nav-build-room-quick-finder"
+      ],
+      "Panel picker": [
+        "workspace-nav-studio-desk-panel-picker",
+        "workspace-nav-reading-room-panel-picker",
+        "workspace-nav-dispatch-hub-panel-picker",
+        "workspace-nav-support-desk-panel-picker",
+        "workspace-nav-sound-lab-panel-picker",
+        "workspace-nav-build-room-panel-picker"
+      ],
+      "Workspace tree": [
+        "workspace-nav-studio-desk-workspace-tree",
+        "workspace-nav-reading-room-workspace-tree",
+        "workspace-nav-dispatch-hub-workspace-tree",
+        "workspace-nav-support-desk-workspace-tree",
+        "workspace-nav-sound-lab-workspace-tree",
+        "workspace-nav-build-room-workspace-tree"
+      ],
+      "Command tiles": [
+        "workspace-nav-studio-desk-command-tiles",
+        "workspace-nav-reading-room-command-tiles",
+        "workspace-nav-dispatch-hub-command-tiles",
+        "workspace-nav-support-desk-command-tiles",
+        "workspace-nav-sound-lab-command-tiles",
+        "workspace-nav-build-room-command-tiles"
+      ]
+    }
+  },
+  {
+    "id": "guide-nav",
+    "title": "Documentation menus",
+    "categoryName": "Wayfinding",
+    "standard": true,
+    "groups": {
+      "Contents": [
+        "guide-nav-field-atlas-contents",
+        "guide-nav-loom-guide-contents",
+        "guide-nav-brew-notes-contents",
+        "guide-nav-camera-manual-contents",
+        "guide-nav-palette-book-contents",
+        "guide-nav-rail-handbook-contents"
+      ],
+      "Breadcrumb": [
+        "guide-nav-field-atlas-breadcrumb",
+        "guide-nav-loom-guide-breadcrumb",
+        "guide-nav-brew-notes-breadcrumb",
+        "guide-nav-camera-manual-breadcrumb",
+        "guide-nav-palette-book-breadcrumb",
+        "guide-nav-rail-handbook-breadcrumb"
+      ],
+      "Chapter reader": [
+        "guide-nav-field-atlas-chapter-reader",
+        "guide-nav-loom-guide-chapter-reader",
+        "guide-nav-brew-notes-chapter-reader",
+        "guide-nav-camera-manual-chapter-reader",
+        "guide-nav-palette-book-chapter-reader",
+        "guide-nav-rail-handbook-chapter-reader"
+      ],
+      "Glossary": [
+        "guide-nav-field-atlas-glossary",
+        "guide-nav-loom-guide-glossary",
+        "guide-nav-brew-notes-glossary",
+        "guide-nav-camera-manual-glossary",
+        "guide-nav-palette-book-glossary",
+        "guide-nav-rail-handbook-glossary"
+      ],
+      "Reference index": [
+        "guide-nav-field-atlas-reference-index",
+        "guide-nav-loom-guide-reference-index",
+        "guide-nav-brew-notes-reference-index",
+        "guide-nav-camera-manual-reference-index",
+        "guide-nav-palette-book-reference-index",
+        "guide-nav-rail-handbook-reference-index"
+      ]
+    }
+  },
+  {
+    "id": "step-nav",
+    "title": "Steps & progress",
+    "categoryName": "Wayfinding",
+    "standard": true,
+    "groups": {
+      "Step navigation": [
+        "step-nav-festival-pass-step-navigation",
+        "step-nav-print-order-step-navigation",
+        "step-nav-new-team-step-navigation",
+        "step-nav-city-bike-step-navigation",
+        "step-nav-course-plan-step-navigation",
+        "step-nav-site-launch-step-navigation"
+      ],
+      "Milestone rail": [
+        "step-nav-festival-pass-milestone-rail",
+        "step-nav-print-order-milestone-rail",
+        "step-nav-new-team-milestone-rail",
+        "step-nav-city-bike-milestone-rail",
+        "step-nav-course-plan-milestone-rail",
+        "step-nav-site-launch-milestone-rail"
+      ],
+      "Step overview": [
+        "step-nav-festival-pass-step-overview",
+        "step-nav-print-order-step-overview",
+        "step-nav-new-team-step-overview",
+        "step-nav-city-bike-step-overview",
+        "step-nav-course-plan-step-overview",
+        "step-nav-site-launch-step-overview"
+      ],
+      "Stage selector": [
+        "step-nav-festival-pass-stage-selector",
+        "step-nav-print-order-stage-selector",
+        "step-nav-new-team-stage-selector",
+        "step-nav-city-bike-stage-selector",
+        "step-nav-course-plan-stage-selector",
+        "step-nav-site-launch-stage-selector"
+      ],
+      "Review strip": [
+        "step-nav-festival-pass-review-strip",
+        "step-nav-print-order-review-strip",
+        "step-nav-new-team-review-strip",
+        "step-nav-city-bike-review-strip",
+        "step-nav-course-plan-review-strip",
+        "step-nav-site-launch-review-strip"
+      ]
+    }
+  },
+  {
+    "id": "profile-fields",
+    "title": "Profile editors",
+    "categoryName": "Forms",
+    "standard": true,
+    "groups": {
+      "Live identity": [
+        "profile-fields-writer-bio-live-identity",
+        "profile-fields-maker-card-live-identity",
+        "profile-fields-band-page-live-identity",
+        "profile-fields-team-page-live-identity",
+        "profile-fields-event-listing-live-identity",
+        "profile-fields-reading-list-live-identity"
+      ],
+      "Character budget": [
+        "profile-fields-writer-bio-character-budget",
+        "profile-fields-maker-card-character-budget",
+        "profile-fields-band-page-character-budget",
+        "profile-fields-team-page-character-budget",
+        "profile-fields-event-listing-character-budget",
+        "profile-fields-reading-list-character-budget"
+      ],
+      "Public path": [
+        "profile-fields-writer-bio-public-path",
+        "profile-fields-maker-card-public-path",
+        "profile-fields-band-page-public-path",
+        "profile-fields-team-page-public-path",
+        "profile-fields-event-listing-public-path",
+        "profile-fields-reading-list-public-path"
+      ],
+      "Interest chips": [
+        "profile-fields-writer-bio-interest-chips",
+        "profile-fields-maker-card-interest-chips",
+        "profile-fields-band-page-interest-chips",
+        "profile-fields-team-page-interest-chips",
+        "profile-fields-event-listing-interest-chips",
+        "profile-fields-reading-list-interest-chips"
+      ],
+      "Profile preview": [
+        "profile-fields-writer-bio-profile-preview",
+        "profile-fields-maker-card-profile-preview",
+        "profile-fields-band-page-profile-preview",
+        "profile-fields-team-page-profile-preview",
+        "profile-fields-event-listing-profile-preview",
+        "profile-fields-reading-list-profile-preview"
+      ]
+    }
+  },
+  {
+    "id": "booking-fields",
+    "title": "Booking forms",
+    "categoryName": "Forms",
+    "standard": true,
+    "groups": {
+      "Cost estimate": [
+        "booking-fields-pottery-class-cost-estimate",
+        "booking-fields-photo-walk-cost-estimate",
+        "booking-fields-rehearsal-room-cost-estimate",
+        "booking-fields-kayak-rental-cost-estimate",
+        "booking-fields-market-stand-cost-estimate",
+        "booking-fields-day-office-cost-estimate"
+      ],
+      "Session options": [
+        "booking-fields-pottery-class-session-options",
+        "booking-fields-photo-walk-session-options",
+        "booking-fields-rehearsal-room-session-options",
+        "booking-fields-kayak-rental-session-options",
+        "booking-fields-market-stand-session-options",
+        "booking-fields-day-office-session-options"
+      ],
+      "Availability": [
+        "booking-fields-pottery-class-availability",
+        "booking-fields-photo-walk-availability",
+        "booking-fields-rehearsal-room-availability",
+        "booking-fields-kayak-rental-availability",
+        "booking-fields-market-stand-availability",
+        "booking-fields-day-office-availability"
+      ],
+      "Date and slot": [
+        "booking-fields-pottery-class-date-and-slot",
+        "booking-fields-photo-walk-date-and-slot",
+        "booking-fields-rehearsal-room-date-and-slot",
+        "booking-fields-kayak-rental-date-and-slot",
+        "booking-fields-market-stand-date-and-slot",
+        "booking-fields-day-office-date-and-slot"
+      ],
+      "Request preview": [
+        "booking-fields-pottery-class-request-preview",
+        "booking-fields-photo-walk-request-preview",
+        "booking-fields-rehearsal-room-request-preview",
+        "booking-fields-kayak-rental-request-preview",
+        "booking-fields-market-stand-request-preview",
+        "booking-fields-day-office-request-preview"
+      ]
+    }
+  },
+  {
+    "id": "settings-fields",
+    "title": "Preferences",
+    "categoryName": "Forms",
+    "standard": true,
+    "groups": {
+      "Target slider": [
+        "settings-fields-reading-preferences-target-slider",
+        "settings-fields-studio-alerts-target-slider",
+        "settings-fields-field-journal-target-slider",
+        "settings-fields-radio-planner-target-slider",
+        "settings-fields-library-digest-target-slider",
+        "settings-fields-learning-goals-target-slider"
+      ],
+      "Topic switches": [
+        "settings-fields-reading-preferences-topic-switches",
+        "settings-fields-studio-alerts-topic-switches",
+        "settings-fields-field-journal-topic-switches",
+        "settings-fields-radio-planner-topic-switches",
+        "settings-fields-library-digest-topic-switches",
+        "settings-fields-learning-goals-topic-switches"
+      ],
+      "Optional notes": [
+        "settings-fields-reading-preferences-optional-notes",
+        "settings-fields-studio-alerts-optional-notes",
+        "settings-fields-field-journal-optional-notes",
+        "settings-fields-radio-planner-optional-notes",
+        "settings-fields-library-digest-optional-notes",
+        "settings-fields-learning-goals-optional-notes"
+      ],
+      "Default mode": [
+        "settings-fields-reading-preferences-default-mode",
+        "settings-fields-studio-alerts-default-mode",
+        "settings-fields-field-journal-default-mode",
+        "settings-fields-radio-planner-default-mode",
+        "settings-fields-library-digest-default-mode",
+        "settings-fields-learning-goals-default-mode"
+      ],
+      "Reset preferences": [
+        "settings-fields-reading-preferences-reset-preferences",
+        "settings-fields-studio-alerts-reset-preferences",
+        "settings-fields-field-journal-reset-preferences",
+        "settings-fields-radio-planner-reset-preferences",
+        "settings-fields-library-digest-reset-preferences",
+        "settings-fields-learning-goals-reset-preferences"
+      ]
+    }
+  },
+  {
+    "id": "brief-fields",
+    "title": "Briefs & validation",
+    "categoryName": "Forms",
+    "standard": true,
+    "groups": {
+      "Title check": [
+        "brief-fields-print-brief-title-check",
+        "brief-fields-design-handoff-title-check",
+        "brief-fields-workshop-outline-title-check",
+        "brief-fields-editorial-pitch-title-check",
+        "brief-fields-exhibit-label-title-check",
+        "brief-fields-release-note-title-check"
+      ],
+      "Choice cards": [
+        "brief-fields-print-brief-choice-cards",
+        "brief-fields-design-handoff-choice-cards",
+        "brief-fields-workshop-outline-choice-cards",
+        "brief-fields-editorial-pitch-choice-cards",
+        "brief-fields-exhibit-label-choice-cards",
+        "brief-fields-release-note-choice-cards"
+      ],
+      "Brief editor": [
+        "brief-fields-print-brief-brief-editor",
+        "brief-fields-design-handoff-brief-editor",
+        "brief-fields-workshop-outline-brief-editor",
+        "brief-fields-editorial-pitch-brief-editor",
+        "brief-fields-exhibit-label-brief-editor",
+        "brief-fields-release-note-brief-editor"
+      ],
+      "Draft review": [
+        "brief-fields-print-brief-draft-review",
+        "brief-fields-design-handoff-draft-review",
+        "brief-fields-workshop-outline-draft-review",
+        "brief-fields-editorial-pitch-draft-review",
+        "brief-fields-exhibit-label-draft-review",
+        "brief-fields-release-note-draft-review"
+      ],
+      "Completion checklist": [
+        "brief-fields-print-brief-completion-checklist",
+        "brief-fields-design-handoff-completion-checklist",
+        "brief-fields-workshop-outline-completion-checklist",
+        "brief-fields-editorial-pitch-completion-checklist",
+        "brief-fields-exhibit-label-completion-checklist",
+        "brief-fields-release-note-completion-checklist"
+      ]
+    }
+  },
+  {
+    "id": "activity-reports",
+    "title": "Activity trends",
+    "categoryName": "Reports",
+    "standard": true,
+    "groups": {
+      "Monthly volume": [
+        "activity-reports-reading-room-monthly-volume",
+        "activity-reports-trail-counter-monthly-volume",
+        "activity-reports-listening-desk-monthly-volume",
+        "activity-reports-exhibit-hall-monthly-volume",
+        "activity-reports-community-pool-monthly-volume",
+        "activity-reports-bike-station-monthly-volume"
+      ],
+      "Trend trace": [
+        "activity-reports-reading-room-trend-trace",
+        "activity-reports-trail-counter-trend-trace",
+        "activity-reports-listening-desk-trend-trace",
+        "activity-reports-exhibit-hall-trend-trace",
+        "activity-reports-community-pool-trend-trace",
+        "activity-reports-bike-station-trend-trace"
+      ],
+      "Period change": [
+        "activity-reports-reading-room-period-change",
+        "activity-reports-trail-counter-period-change",
+        "activity-reports-listening-desk-period-change",
+        "activity-reports-exhibit-hall-period-change",
+        "activity-reports-community-pool-period-change",
+        "activity-reports-bike-station-period-change"
+      ],
+      "Month inspector": [
+        "activity-reports-reading-room-month-inspector",
+        "activity-reports-trail-counter-month-inspector",
+        "activity-reports-listening-desk-month-inspector",
+        "activity-reports-exhibit-hall-month-inspector",
+        "activity-reports-community-pool-month-inspector",
+        "activity-reports-bike-station-month-inspector"
+      ],
+      "Rolling totals": [
+        "activity-reports-reading-room-rolling-totals",
+        "activity-reports-trail-counter-rolling-totals",
+        "activity-reports-listening-desk-rolling-totals",
+        "activity-reports-exhibit-hall-rolling-totals",
+        "activity-reports-community-pool-rolling-totals",
+        "activity-reports-bike-station-rolling-totals"
+      ]
+    }
+  },
+  {
+    "id": "team-reports",
+    "title": "Operations",
+    "categoryName": "Reports",
+    "standard": true,
+    "groups": {
+      "Stage load": [
+        "team-reports-fulfillment-stage-load",
+        "team-reports-editorial-stage-load",
+        "team-reports-service-desk-stage-load",
+        "team-reports-repair-bench-stage-load",
+        "team-reports-film-lab-stage-load",
+        "team-reports-custom-shop-stage-load"
+      ],
+      "Queue rank": [
+        "team-reports-fulfillment-queue-rank",
+        "team-reports-editorial-queue-rank",
+        "team-reports-service-desk-queue-rank",
+        "team-reports-repair-bench-queue-rank",
+        "team-reports-film-lab-queue-rank",
+        "team-reports-custom-shop-queue-rank"
+      ],
+      "Shift handoff": [
+        "team-reports-fulfillment-shift-handoff",
+        "team-reports-editorial-shift-handoff",
+        "team-reports-service-desk-shift-handoff",
+        "team-reports-repair-bench-shift-handoff",
+        "team-reports-film-lab-shift-handoff",
+        "team-reports-custom-shop-shift-handoff"
+      ],
+      "Stage detail": [
+        "team-reports-fulfillment-stage-detail",
+        "team-reports-editorial-stage-detail",
+        "team-reports-service-desk-stage-detail",
+        "team-reports-repair-bench-stage-detail",
+        "team-reports-film-lab-stage-detail",
+        "team-reports-custom-shop-stage-detail"
+      ],
+      "Change log": [
+        "team-reports-fulfillment-change-log",
+        "team-reports-editorial-change-log",
+        "team-reports-service-desk-change-log",
+        "team-reports-repair-bench-change-log",
+        "team-reports-film-lab-change-log",
+        "team-reports-custom-shop-change-log"
+      ]
+    }
+  },
+  {
+    "id": "capacity-reports",
+    "title": "Capacity planning",
+    "categoryName": "Reports",
+    "standard": true,
+    "groups": {
+      "Utilization": [
+        "capacity-reports-hotel-desk-utilization",
+        "capacity-reports-print-floor-utilization",
+        "capacity-reports-media-archive-utilization",
+        "capacity-reports-train-seats-utilization",
+        "capacity-reports-cold-store-utilization",
+        "capacity-reports-festival-camp-utilization"
+      ],
+      "Remaining space": [
+        "capacity-reports-hotel-desk-remaining-space",
+        "capacity-reports-print-floor-remaining-space",
+        "capacity-reports-media-archive-remaining-space",
+        "capacity-reports-train-seats-remaining-space",
+        "capacity-reports-cold-store-remaining-space",
+        "capacity-reports-festival-camp-remaining-space"
+      ],
+      "Limit check": [
+        "capacity-reports-hotel-desk-limit-check",
+        "capacity-reports-print-floor-limit-check",
+        "capacity-reports-media-archive-limit-check",
+        "capacity-reports-train-seats-limit-check",
+        "capacity-reports-cold-store-limit-check",
+        "capacity-reports-festival-camp-limit-check"
+      ],
+      "Capacity ledger": [
+        "capacity-reports-hotel-desk-capacity-ledger",
+        "capacity-reports-print-floor-capacity-ledger",
+        "capacity-reports-media-archive-capacity-ledger",
+        "capacity-reports-train-seats-capacity-ledger",
+        "capacity-reports-cold-store-capacity-ledger",
+        "capacity-reports-festival-camp-capacity-ledger"
+      ],
+      "Allocation model": [
+        "capacity-reports-hotel-desk-allocation-model",
+        "capacity-reports-print-floor-allocation-model",
+        "capacity-reports-media-archive-allocation-model",
+        "capacity-reports-train-seats-allocation-model",
+        "capacity-reports-cold-store-allocation-model",
+        "capacity-reports-festival-camp-allocation-model"
+      ]
+    }
+  },
+  {
+    "id": "finance-reports",
+    "title": "Financial reports",
+    "categoryName": "Reports",
+    "standard": true,
+    "groups": {
+      "Category mix": [
+        "finance-reports-cafe-sales-category-mix",
+        "finance-reports-studio-budget-category-mix",
+        "finance-reports-bookshop-category-mix",
+        "finance-reports-festival-fund-category-mix",
+        "finance-reports-farm-stand-category-mix",
+        "finance-reports-project-costs-category-mix"
+      ],
+      "Period ledger": [
+        "finance-reports-cafe-sales-period-ledger",
+        "finance-reports-studio-budget-period-ledger",
+        "finance-reports-bookshop-period-ledger",
+        "finance-reports-festival-fund-period-ledger",
+        "finance-reports-farm-stand-period-ledger",
+        "finance-reports-project-costs-period-ledger"
+      ],
+      "Value rank": [
+        "finance-reports-cafe-sales-value-rank",
+        "finance-reports-studio-budget-value-rank",
+        "finance-reports-bookshop-value-rank",
+        "finance-reports-festival-fund-value-rank",
+        "finance-reports-farm-stand-value-rank",
+        "finance-reports-project-costs-value-rank"
+      ],
+      "Category detail": [
+        "finance-reports-cafe-sales-category-detail",
+        "finance-reports-studio-budget-category-detail",
+        "finance-reports-bookshop-category-detail",
+        "finance-reports-festival-fund-category-detail",
+        "finance-reports-farm-stand-category-detail",
+        "finance-reports-project-costs-category-detail"
+      ],
+      "Variance report": [
+        "finance-reports-cafe-sales-variance-report",
+        "finance-reports-studio-budget-variance-report",
+        "finance-reports-bookshop-variance-report",
+        "finance-reports-festival-fund-variance-report",
+        "finance-reports-farm-stand-variance-report",
+        "finance-reports-project-costs-variance-report"
+      ]
+    }
+  },
+  {
+    "id": "product-views",
+    "title": "Product details",
+    "categoryName": "Commerce",
+    "standard": true,
+    "groups": {
+      "Color picker": [
+        "product-views-dawn-mug-color-picker",
+        "product-views-field-lamp-color-picker",
+        "product-views-travel-wrap-color-picker",
+        "product-views-bike-basket-color-picker",
+        "product-views-studio-clock-color-picker",
+        "product-views-pocket-book-color-picker"
+      ],
+      "Product card": [
+        "product-views-dawn-mug-product-card",
+        "product-views-field-lamp-product-card",
+        "product-views-travel-wrap-product-card",
+        "product-views-bike-basket-product-card",
+        "product-views-studio-clock-product-card",
+        "product-views-pocket-book-product-card"
+      ],
+      "Specifications": [
+        "product-views-dawn-mug-specifications",
+        "product-views-field-lamp-specifications",
+        "product-views-travel-wrap-specifications",
+        "product-views-bike-basket-specifications",
+        "product-views-studio-clock-specifications",
+        "product-views-pocket-book-specifications"
+      ],
+      "Price calculator": [
+        "product-views-dawn-mug-price-calculator",
+        "product-views-field-lamp-price-calculator",
+        "product-views-travel-wrap-price-calculator",
+        "product-views-bike-basket-price-calculator",
+        "product-views-studio-clock-price-calculator",
+        "product-views-pocket-book-price-calculator"
+      ],
+      "Finish list": [
+        "product-views-dawn-mug-finish-list",
+        "product-views-field-lamp-finish-list",
+        "product-views-travel-wrap-finish-list",
+        "product-views-bike-basket-finish-list",
+        "product-views-studio-clock-finish-list",
+        "product-views-pocket-book-finish-list"
+      ]
+    }
+  },
+  {
+    "id": "bundle-views",
+    "title": "Bundles & gifts",
+    "categoryName": "Commerce",
+    "standard": true,
+    "groups": {
+      "Bundle builder": [
+        "bundle-views-coffee-flight-bundle-builder",
+        "bundle-views-picnic-pack-bundle-builder",
+        "bundle-views-herb-garden-bundle-builder",
+        "bundle-views-pencil-tin-bundle-builder",
+        "bundle-views-runner-kit-bundle-builder",
+        "bundle-views-stationery-box-bundle-builder"
+      ],
+      "Tier selector": [
+        "bundle-views-coffee-flight-tier-selector",
+        "bundle-views-picnic-pack-tier-selector",
+        "bundle-views-herb-garden-tier-selector",
+        "bundle-views-pencil-tin-tier-selector",
+        "bundle-views-runner-kit-tier-selector",
+        "bundle-views-stationery-box-tier-selector"
+      ],
+      "Bundle breakdown": [
+        "bundle-views-coffee-flight-bundle-breakdown",
+        "bundle-views-picnic-pack-bundle-breakdown",
+        "bundle-views-herb-garden-bundle-breakdown",
+        "bundle-views-pencil-tin-bundle-breakdown",
+        "bundle-views-runner-kit-bundle-breakdown",
+        "bundle-views-stationery-box-bundle-breakdown"
+      ],
+      "Gift enclosure": [
+        "bundle-views-coffee-flight-gift-enclosure",
+        "bundle-views-picnic-pack-gift-enclosure",
+        "bundle-views-herb-garden-gift-enclosure",
+        "bundle-views-pencil-tin-gift-enclosure",
+        "bundle-views-runner-kit-gift-enclosure",
+        "bundle-views-stationery-box-gift-enclosure"
+      ],
+      "Set contents": [
+        "bundle-views-coffee-flight-set-contents",
+        "bundle-views-picnic-pack-set-contents",
+        "bundle-views-herb-garden-set-contents",
+        "bundle-views-pencil-tin-set-contents",
+        "bundle-views-runner-kit-set-contents",
+        "bundle-views-stationery-box-set-contents"
+      ]
+    }
+  },
+  {
+    "id": "basket-views",
+    "title": "Cart & totals",
+    "categoryName": "Commerce",
+    "standard": true,
+    "groups": {
+      "Cart line": [
+        "basket-views-record-shop-cart-line",
+        "basket-views-desk-supply-cart-line",
+        "basket-views-gallery-store-cart-line",
+        "basket-views-weekend-bakery-cart-line",
+        "basket-views-trail-supply-cart-line",
+        "basket-views-craft-corner-cart-line"
+      ],
+      "Add-ons": [
+        "basket-views-record-shop-add-ons",
+        "basket-views-desk-supply-add-ons",
+        "basket-views-gallery-store-add-ons",
+        "basket-views-weekend-bakery-add-ons",
+        "basket-views-trail-supply-add-ons",
+        "basket-views-craft-corner-add-ons"
+      ],
+      "Spend target": [
+        "basket-views-record-shop-spend-target",
+        "basket-views-desk-supply-spend-target",
+        "basket-views-gallery-store-spend-target",
+        "basket-views-weekend-bakery-spend-target",
+        "basket-views-trail-supply-spend-target",
+        "basket-views-craft-corner-spend-target"
+      ],
+      "Save for later": [
+        "basket-views-record-shop-save-for-later",
+        "basket-views-desk-supply-save-for-later",
+        "basket-views-gallery-store-save-for-later",
+        "basket-views-weekend-bakery-save-for-later",
+        "basket-views-trail-supply-save-for-later",
+        "basket-views-craft-corner-save-for-later"
+      ],
+      "Basket review": [
+        "basket-views-record-shop-basket-review",
+        "basket-views-desk-supply-basket-review",
+        "basket-views-gallery-store-basket-review",
+        "basket-views-weekend-bakery-basket-review",
+        "basket-views-trail-supply-basket-review",
+        "basket-views-craft-corner-basket-review"
+      ]
+    }
+  },
+  {
+    "id": "order-views",
+    "title": "Delivery & returns",
+    "categoryName": "Commerce",
+    "standard": true,
+    "groups": {
+      "Delivery method": [
+        "order-views-poster-order-delivery-method",
+        "order-views-camera-order-delivery-method",
+        "order-views-chair-order-delivery-method",
+        "order-views-jacket-order-delivery-method",
+        "order-views-ceramics-order-delivery-method",
+        "order-views-journal-order-delivery-method"
+      ],
+      "Order progress": [
+        "order-views-poster-order-order-progress",
+        "order-views-camera-order-order-progress",
+        "order-views-chair-order-order-progress",
+        "order-views-jacket-order-order-progress",
+        "order-views-ceramics-order-order-progress",
+        "order-views-journal-order-order-progress"
+      ],
+      "Return estimate": [
+        "order-views-poster-order-return-estimate",
+        "order-views-camera-order-return-estimate",
+        "order-views-chair-order-return-estimate",
+        "order-views-jacket-order-return-estimate",
+        "order-views-ceramics-order-return-estimate",
+        "order-views-journal-order-return-estimate"
+      ],
+      "Receipt": [
+        "order-views-poster-order-receipt",
+        "order-views-camera-order-receipt",
+        "order-views-chair-order-receipt",
+        "order-views-jacket-order-receipt",
+        "order-views-ceramics-order-receipt",
+        "order-views-journal-order-receipt"
+      ],
+      "Order help": [
+        "order-views-poster-order-order-help",
+        "order-views-camera-order-order-help",
+        "order-views-chair-order-order-help",
+        "order-views-jacket-order-order-help",
+        "order-views-ceramics-order-order-help",
+        "order-views-journal-order-order-help"
+      ]
+    }
+  },
+  {
+    "id": "software-pages",
+    "title": "Software pages",
+    "categoryName": "Landing",
+    "standard": true,
+    "groups": {
+      "Complete page": [
+        "software-pages-relay-notes-complete-page",
+        "software-pages-still-hours-complete-page",
+        "software-pages-frame-index-complete-page",
+        "software-pages-flow-map-complete-page",
+        "software-pages-verse-desk-complete-page",
+        "software-pages-patch-log-complete-page"
+      ],
+      "Hero section": [
+        "software-pages-relay-notes-hero-section",
+        "software-pages-still-hours-hero-section",
+        "software-pages-frame-index-hero-section",
+        "software-pages-flow-map-hero-section",
+        "software-pages-verse-desk-hero-section",
+        "software-pages-patch-log-hero-section"
+      ],
+      "How it works": [
+        "software-pages-relay-notes-how-it-works",
+        "software-pages-still-hours-how-it-works",
+        "software-pages-frame-index-how-it-works",
+        "software-pages-flow-map-how-it-works",
+        "software-pages-verse-desk-how-it-works",
+        "software-pages-patch-log-how-it-works"
+      ],
+      "Interactive index": [
+        "software-pages-relay-notes-interactive-index",
+        "software-pages-still-hours-interactive-index",
+        "software-pages-frame-index-interactive-index",
+        "software-pages-flow-map-interactive-index",
+        "software-pages-verse-desk-interactive-index",
+        "software-pages-patch-log-interactive-index"
+      ],
+      "Information panel": [
+        "software-pages-relay-notes-information-panel",
+        "software-pages-still-hours-information-panel",
+        "software-pages-frame-index-information-panel",
+        "software-pages-flow-map-information-panel",
+        "software-pages-verse-desk-information-panel",
+        "software-pages-patch-log-information-panel"
+      ]
+    }
+  },
+  {
+    "id": "event-pages",
+    "title": "Event pages",
+    "categoryName": "Landing",
+    "standard": true,
+    "groups": {
+      "Complete page": [
+        "event-pages-signal-week-complete-page",
+        "event-pages-green-table-complete-page",
+        "event-pages-letter-days-complete-page",
+        "event-pages-night-circuit-complete-page",
+        "event-pages-paper-assembly-complete-page",
+        "event-pages-tools-forum-complete-page"
+      ],
+      "Hero section": [
+        "event-pages-signal-week-hero-section",
+        "event-pages-green-table-hero-section",
+        "event-pages-letter-days-hero-section",
+        "event-pages-night-circuit-hero-section",
+        "event-pages-paper-assembly-hero-section",
+        "event-pages-tools-forum-hero-section"
+      ],
+      "Program": [
+        "event-pages-signal-week-program",
+        "event-pages-green-table-program",
+        "event-pages-letter-days-program",
+        "event-pages-night-circuit-program",
+        "event-pages-paper-assembly-program",
+        "event-pages-tools-forum-program"
+      ],
+      "Interactive index": [
+        "event-pages-signal-week-interactive-index",
+        "event-pages-green-table-interactive-index",
+        "event-pages-letter-days-interactive-index",
+        "event-pages-night-circuit-interactive-index",
+        "event-pages-paper-assembly-interactive-index",
+        "event-pages-tools-forum-interactive-index"
+      ],
+      "Information panel": [
+        "event-pages-signal-week-information-panel",
+        "event-pages-green-table-information-panel",
+        "event-pages-letter-days-information-panel",
+        "event-pages-night-circuit-information-panel",
+        "event-pages-paper-assembly-information-panel",
+        "event-pages-tools-forum-information-panel"
+      ]
+    }
+  },
+  {
+    "id": "studio-pages",
+    "title": "Studio portfolios",
+    "categoryName": "Landing",
+    "standard": true,
+    "groups": {
+      "Complete page": [
+        "studio-pages-moss-office-complete-page",
+        "studio-pages-rowan-studio-complete-page",
+        "studio-pages-kiln-partners-complete-page",
+        "studio-pages-orbit-bureau-complete-page",
+        "studio-pages-open-spine-complete-page",
+        "studio-pages-north-bench-complete-page"
+      ],
+      "Hero section": [
+        "studio-pages-moss-office-hero-section",
+        "studio-pages-rowan-studio-hero-section",
+        "studio-pages-kiln-partners-hero-section",
+        "studio-pages-orbit-bureau-hero-section",
+        "studio-pages-open-spine-hero-section",
+        "studio-pages-north-bench-hero-section"
+      ],
+      "Selected work": [
+        "studio-pages-moss-office-selected-work",
+        "studio-pages-rowan-studio-selected-work",
+        "studio-pages-kiln-partners-selected-work",
+        "studio-pages-orbit-bureau-selected-work",
+        "studio-pages-open-spine-selected-work",
+        "studio-pages-north-bench-selected-work"
+      ],
+      "Interactive index": [
+        "studio-pages-moss-office-interactive-index",
+        "studio-pages-rowan-studio-interactive-index",
+        "studio-pages-kiln-partners-interactive-index",
+        "studio-pages-orbit-bureau-interactive-index",
+        "studio-pages-open-spine-interactive-index",
+        "studio-pages-north-bench-interactive-index"
+      ],
+      "Information panel": [
+        "studio-pages-moss-office-information-panel",
+        "studio-pages-rowan-studio-information-panel",
+        "studio-pages-kiln-partners-information-panel",
+        "studio-pages-orbit-bureau-information-panel",
+        "studio-pages-open-spine-information-panel",
+        "studio-pages-north-bench-information-panel"
+      ]
+    }
+  },
+  {
+    "id": "place-pages",
+    "title": "Local destinations",
+    "categoryName": "Landing",
+    "standard": true,
+    "groups": {
+      "Complete page": [
+        "place-pages-west-pier-complete-page",
+        "place-pages-fern-house-complete-page",
+        "place-pages-ochre-cafe-complete-page",
+        "place-pages-prism-hall-complete-page",
+        "place-pages-orchard-books-complete-page",
+        "place-pages-canal-works-complete-page"
+      ],
+      "Hero section": [
+        "place-pages-west-pier-hero-section",
+        "place-pages-fern-house-hero-section",
+        "place-pages-ochre-cafe-hero-section",
+        "place-pages-prism-hall-hero-section",
+        "place-pages-orchard-books-hero-section",
+        "place-pages-canal-works-hero-section"
+      ],
+      "Highlights": [
+        "place-pages-west-pier-highlights",
+        "place-pages-fern-house-highlights",
+        "place-pages-ochre-cafe-highlights",
+        "place-pages-prism-hall-highlights",
+        "place-pages-orchard-books-highlights",
+        "place-pages-canal-works-highlights"
+      ],
+      "Interactive index": [
+        "place-pages-west-pier-interactive-index",
+        "place-pages-fern-house-interactive-index",
+        "place-pages-ochre-cafe-interactive-index",
+        "place-pages-prism-hall-interactive-index",
+        "place-pages-orchard-books-interactive-index",
+        "place-pages-canal-works-interactive-index"
+      ],
+      "Information panel": [
+        "place-pages-west-pier-information-panel",
+        "place-pages-fern-house-information-panel",
+        "place-pages-ochre-cafe-information-panel",
+        "place-pages-prism-hall-information-panel",
+        "place-pages-orchard-books-information-panel",
+        "place-pages-canal-works-information-panel"
+      ]
+    }
+  }
+]

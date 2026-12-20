@@ -59,15 +59,20 @@ function foreground(hex) {
 }
 // Playground uses one ink for text on tinted surfaces and fills under white text.
 export function libraryInk() {
-  let ink = defaults.primary
-  while (ink && luminance(ink) > 0.125) {
+  return accent(defaults.primary)
+}
+function accent(ink, night = false) {
+  while (ink && (night ? luminance(ink) < 0.45 : luminance(ink) > 0.125)) {
     ink =
       "#" +
       ink
         .slice(1)
         .match(/../g)
         .map((c) =>
-          Math.floor(parseInt(c, 16) * 0.9)
+          (night
+            ? Math.ceil(parseInt(c, 16) * 0.9 + 25.5)
+            : Math.floor(parseInt(c, 16) * 0.9)
+          )
             .toString(16)
             .padStart(2, "0"),
         )
@@ -164,6 +169,14 @@ export function designCss(t, recipe) {
     s && "border-color:" + s,
   )
   if (p) {
+    if (recipe?.project) {
+      // The same ink is used for labels, plots and links on tinted surfaces.
+      rule(
+        root + " article",
+        "--tone-day:" + accent(p),
+        "--tone-night:" + accent(p, true),
+      )
+    }
     rule(root + " article", "border-inline-start-color:" + p)
     rule(
       root +

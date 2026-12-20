@@ -1,3 +1,4 @@
+import { verifyCollections } from "./verify-collections.mjs"
 import { verifyCopies } from "./verify-copy.mjs"
 import { sourceFor } from "./copy-source.js"
 import { indexLibrary, sections } from "./sections.js"
@@ -17,13 +18,14 @@ assert.equal(
   sections.length + sections.flatMap((s) => s.topics).length,
 )
 const server = await createServer({
-  server: { host: "127.0.0.1", port: 5192 },
+  server: { host: "127.0.0.1", port: 5192, watch: null },
 })
 await server.listen()
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
 })
 try {
+  await verifyCollections(browser, server.resolvedUrls.local[0], records)
   await verifyCopies(browser, records, variants)
   const context = await browser.newContext({
     permissions: ["clipboard-read", "clipboard-write"],
@@ -780,9 +782,12 @@ try {
   await page.click("#cats [href='#all']")
   await expectItems(indexLibrary(records).map((r) => r.id))
   for (const r of records) {
-    await page
-      .locator('[data-id="' + r.id + '"] .meta>button:first-child')
-      .click()
+    const open = page.locator(
+      '[data-id="' + r.id + '"] .meta>button:first-child',
+    )
+    // Avoid scrolling through and mounting every intervening grid thumbnail.
+    if (r.project) await open.evaluate((button) => button.click())
+    else await open.click()
     const frame = page.frameLocator("#preview")
     await frame.locator("body > :first-child").waitFor({ state: "attached" })
     await page.click("#copy")
@@ -791,6 +796,12 @@ try {
       await page.evaluate(() => navigator.clipboard.readText()),
       copied(r.id),
     )
+    if (r.project && !/@keyframes|transition:|\.animate\(/.test(r.source)) {
+      // Static and live snapshots are checked for every collection above.
+      assert.equal(await frame.locator("article").count(), 1, r.id)
+      await page.click("#close")
+      continue
+    }
     if (r.id === "studio-nav") {
       const menu = frame.getByRole("button", { name: "Menu" })
       await page.selectOption("#width", "320px")

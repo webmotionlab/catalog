@@ -69,7 +69,20 @@ export function syncFrame(frame) {
 }
 
 export function watchFrame(frame) {
-  frame.addEventListener("load", () => syncFrame(frame))
+  frame.addEventListener("load", () => {
+    syncFrame(frame)
+    // Fragment links in srcdoc otherwise resolve against the catalog URL.
+    const doc = frame.contentDocument
+    doc?.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href^="#"]')
+      if (!link || event.defaultPrevented) return
+      const target = doc.getElementById(link.getAttribute("href").slice(1))
+      if (!target) return
+      event.preventDefault()
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: "center" })
+    })
+  })
 }
 
 // Preserve color-coded artwork and data marks. Text over light artwork

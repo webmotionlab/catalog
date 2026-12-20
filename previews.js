@@ -69,7 +69,7 @@ export function tile(topic, record, count) {
     image.classList.add("application-thumb")
   if (thumbs[topic.id] && !designCss(settings(record.id)))
     image.innerHTML = thumbs[topic.id]
-  else image.append(specimen(record))
+  else image.recipe = record
   const name = document.createElement("strong")
   name.textContent = topic.title
   const number = document.createElement("small")

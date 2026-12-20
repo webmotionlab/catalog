@@ -1,6 +1,6 @@
 # WebMotionLab / catalog
 
-A local workshop for developers comparing ways to build the same interface. [Browse 400 working examples](https://ui.dots.to/#all). Preview a state, check its dependencies and copy the implementation you need.
+A local workshop for developers comparing ways to build the same interface. [Browse 1,000 working examples](https://ui.dots.to/#all). Preview a state, check its dependencies and copy the implementation you need.
 
 ![Desktop library](docs/library.png)
 
@@ -11,10 +11,17 @@ A local workshop for developers comparing ways to build the same interface. [Bro
 | [Components](https://ui.dots.to/#components) | [Buttons](https://ui.dots.to/#buttons) · [Form fields](https://ui.dots.to/#inputs) · [Actions & dialogs](https://ui.dots.to/#actions) · [Data & details](https://ui.dots.to/#data) · [Cards & lists](https://ui.dots.to/#cards) · [Alerts & feedback](https://ui.dots.to/#feedback) · [Tables & reports](https://ui.dots.to/#tables) · [Selection controls](https://ui.dots.to/#pickers) |
 | [Application UI](https://ui.dots.to/#applications) | [Navigation](https://ui.dots.to/#navigation) · [Ecommerce](https://ui.dots.to/#ecommerce) · [Authentication](https://ui.dots.to/#authentication) · [Dashboards](https://ui.dots.to/#dashboards) |
 | [Page sections](https://ui.dots.to/#blocks) | [Hero sections](https://ui.dots.to/#heroes) · [Events & pricing](https://ui.dots.to/#marketing) · [App layouts](https://ui.dots.to/#workspaces) · [Footers](https://ui.dots.to/#footers) · [Pricing sections](https://ui.dots.to/#plans) · [Testimonials & proof](https://ui.dots.to/#stories) · [Feature sections](https://ui.dots.to/#features) · [FAQs & support](https://ui.dots.to/#faqs) |
+| [Site navigation](https://ui.dots.to/#wayfinding) | [Site menus](https://ui.dots.to/#site-menus) · [Workspace navigation](https://ui.dots.to/#workspace-nav) · [Documentation menus](https://ui.dots.to/#guide-nav) · [Steps & progress](https://ui.dots.to/#step-nav) |
+| [Forms](https://ui.dots.to/#forms) | [Profile editors](https://ui.dots.to/#profile-fields) · [Booking forms](https://ui.dots.to/#booking-fields) · [Preferences](https://ui.dots.to/#settings-fields) · [Briefs & validation](https://ui.dots.to/#brief-fields) |
+| [Dashboards & reports](https://ui.dots.to/#reports) | [Activity trends](https://ui.dots.to/#activity-reports) · [Operations](https://ui.dots.to/#team-reports) · [Capacity planning](https://ui.dots.to/#capacity-reports) · [Financial reports](https://ui.dots.to/#finance-reports) |
+| [Storefronts](https://ui.dots.to/#storefronts) | [Product details](https://ui.dots.to/#product-views) · [Bundles & gifts](https://ui.dots.to/#bundle-views) · [Cart & totals](https://ui.dots.to/#basket-views) · [Delivery & returns](https://ui.dots.to/#order-views) |
+| [Landing pages](https://ui.dots.to/#landing) | [Software pages](https://ui.dots.to/#software-pages) · [Event pages](https://ui.dots.to/#event-pages) · [Studio portfolios](https://ui.dots.to/#studio-pages) · [Local destinations](https://ui.dots.to/#place-pages) |
 | [Motion](https://ui.dots.to/#motion) | [Loaders & progress](https://ui.dots.to/#loading) · [Text & reveals](https://ui.dots.to/#reveals) · [Button feedback](https://ui.dots.to/#gestures) · [Transitions](https://ui.dots.to/#transitions) |
 | [Visual effects](https://ui.dots.to/#effects) | [Light & glow](https://ui.dots.to/#lighting) · [Frames & textures](https://ui.dots.to/#surfaces) · [Audio & imagery](https://ui.dots.to/#media) · [Backgrounds](https://ui.dots.to/#patterns) |
 
-Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse on smaller screens. Each of the 28 collections has three or four groups, with 93 groups in total. Open a category for highlights or select **All examples** to see everything in it. Search across names, descriptions and groups. Try “seat pricing” or “image treatments”. Filters apply to examples, including search results. Bookmarks, preferences and queries stay in your browser.
+Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse on smaller screens. The 48 collections contain 193 groups. Open a category for highlights or select **All examples** to see everything in it. Search across names, descriptions and groups. Try “seat pricing” or “image treatments”. Filters apply to examples, including search results. Bookmarks, preferences and queries stay in your browser.
+
+The five project-based categories contain 100 pattern groups. Each group shows six examples with different sample content and styling. In a collection, choose a project to see its five related patterns, or choose a pattern to compare projects. [Landing pages](https://ui.dots.to/#landing) includes 24 complete pages and 96 individual sections. [Booking estimates](https://ui.dots.to/#booking-fields/booking-fields-pottery-class-cost-estimate) and other form examples run locally. The catalog is curated by the maintainers. It does not accept example submissions.
 
 - Compare live examples in [Buttons](https://ui.dots.to/#buttons) or [Form fields](https://ui.dots.to/#inputs). Use **On this page** to jump to a specific example. The address bar updates to a shareable link such as [Split action](https://ui.dots.to/#buttons/split).
 - In [Application UI](https://ui.dots.to/#applications), compare 16 examples per collection. Try the [responsive masthead](https://ui.dots.to/#navigation/studio-nav) at 375 pixels, change a [lamp finish](https://ui.dots.to/#ecommerce/lamp-color), open a [session timeout prompt](https://ui.dots.to/#authentication/timeout-dialog) or switch the [sales chart](https://ui.dots.to/#dashboards/sales-view) between week and month. Authentication and checkout are local UI demonstrations. They use sample data, send no email and create no sessions or orders.
@@ -55,7 +62,7 @@ Standalone documents default to the system preference. Set the theme inside the 
 
 If a module uses a named engine, install the version shown in the dialog and serve the file with Vite. TypeScript generates a document from a local package or provides a standalone document string for content and script edits.
 
-All 400 examples include these standalone options.
+All 1,000 examples include these standalone options.
 
 - **Tailwind** combines static v4 layout utilities with scoped CSS for theming, states and artwork. Include the HTML in your source scan. Use the utilities layer without Preflight for closest parity with the previews.
 - **React** exports a React 19 JSX component. Save as `Example.jsx` and import its default export. **Vue** exports a Vue 3 single-file component. Save as `Example.vue`. Both use scoped CSS, native markup and a mixture of state and lifecycle-managed browser behavior. Use a client build for interactive recipes. The copy tests use React 19.3.1, Vue 3.5.48 and Tailwind 4.3.0. They compile and mount each React and Vue example and exercise selected interactions. SSR and repeated instances with fixed IDs are outside this test matrix.
@@ -65,11 +72,13 @@ All 400 examples include these standalone options.
 - [laravel](https://github.com/webmotionlab/laravel) — Blade disclosure and a session-backed Livewire preference form.
 - [bindings](https://github.com/webmotionlab/bindings) — Independent React and Vue packages for disclosure, bookmarks and press feedback.
 - [motion](https://github.com/webmotionlab/motion) — 63 motion recipes for CSS, SVG, Web Animations, Motion, Anime.js and GSAP.
-- [elements](https://github.com/webmotionlab/elements) — 337 portable controls, effects and page blocks with typed document generation.
+- [elements](https://github.com/webmotionlab/elements) — 937 portable controls, effects and page blocks with typed document generation.
 
 ## Maintaining the workshop
 
-Use sibling checkouts with the names above. Edit a recipe or adapter in its owning project and test it. Assign every new ID to one group in one topic in sections.js. Keep existing IDs stable for bookmarks. Choose representative IDs from that topic for its highlights in main.js. The directory uses a custom thumbnail or the first highlight. Then run `node sync.mjs` here. Review and commit library.json alongside the matching change. It contains executable, trusted source. Never feed unreviewed content or user input to the frames. Keep engine versions in main.js aligned with package-lock.json. The preview loads local engine bundles from /engines and assumes the site root.
+Use sibling checkouts with the names above. Edit a recipe or adapter in its owning project and test it. For hand-authored collections, assign each new ID to one group in one topic in sections.js. For project-based collections, edit the corresponding module under elements/collections. The sync script derives the topic and group index in collections.json. Keep existing IDs stable for bookmarks. Choose representative IDs from that topic for its highlights in main.js. The directory uses a custom thumbnail or the first highlight. Then run `node sync.mjs` here. Review and commit library.json and collections.json alongside the matching change. It contains executable, trusted source. Never feed unreviewed content or user input to the frames. Keep engine versions in main.js aligned with package-lock.json. The preview loads local engine bundles from /engines and assumes the site root.
+
+The start, test and build scripts run bundle.mjs to generate a compact search index and a source file per collection. The browser requests examples as they approach the viewport or a visitor opens a collection. Rerun the command after synchronizing sources.
 
 The catalog generates theme-aware copies without modifying package source. Check the generated output in a separate page when editing recipes or framework variants. For new examples, check both themes. Keep the colors of charts and artwork meaningful. See `preview-theme.js` and `copy-source.js` for palette rules.
 

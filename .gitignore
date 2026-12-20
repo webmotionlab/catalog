@@ -3,6 +3,7 @@ node_modules/
 dist/
 evidence/
 public/engines/
+generated/
 vendor/
 .phpunit*
 *.tgz

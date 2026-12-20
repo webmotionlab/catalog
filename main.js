@@ -6,8 +6,8 @@ import {
   watchFrame,
 } from "./preview-theme.js"
 import { tile, specimen, copy, preview, motionPlayer } from "./previews.js"
-import { indexLibrary, sections } from "./sections.js"
-import { records, variants } from "./library.json"
+import { sections } from "./sections.js"
+import { records, variants, sorted, ensureTopic } from "./sources.js"
 import { placementNote } from "./copy-source.js"
 import { exportSource as sourceFor, copyHint } from "./formats.js"
 import { designPanel, settings, supportsTiming } from "./design.js"
@@ -26,6 +26,11 @@ const paths = {
   Effects: "M9 4Q10 12 17 13Q10 14 9 22Q8 14 1 13Q8 12 9 4ZM19 2v7M15.5 5.5h7",
   Applications: "M3 4h18v16H3z M3 9h18 M9 9v11",
   Blocks: "M3 3h18v7H3zM3 14h6v7H3zM13 14h8v7h-8z",
+  Wayfinding: "M3 11 21 3l-8 18-2-8z",
+  Reports: "M3 4v16h18M7 16v-5m5 5V6m5 10V9",
+  Commerce: "M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4",
+  Forms: "M5 3h14v18H5zM8 8h8M8 12h8m-8 4h4",
+  Landing: "M3 4h18v16H3zM3 9h18M7 14h6m-6 3h4",
   Saved: "M5 4Q5 3 7 3H17Q19 3 19 5V22L12 17L5 22Z",
   search: "M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6",
   filter:
@@ -110,7 +115,8 @@ const destinations = [
   { id: "saved", title: "Saved", icon: "Saved" },
   ...sections.flatMap((section) => [section, ...section.topics]),
 ]
-const sorted = indexLibrary(records)
+let generation = 0,
+  opening = 0
 function current() {
   return (
     destinations.find((d) => d.id === location.hash.slice(1).split("/")[0]) ||
@@ -176,7 +182,7 @@ function navigate() {
     anchor && sorted.find((r) => r.topic === dest && r.id === anchor)
   if (dest.id === "library" || (target && !matchesFilters(target)))
     clearFilters()
-  engineFilter = filter = kind = ""
+  engineFilter = filter = project = kind = ""
   tab = "Gallery"
   showEvery = false
   $("query").value = ""
@@ -265,7 +271,9 @@ const specs = (r) => ({
   ],
   Accessibility: [
     "Native semantics",
-    ...(r.timing === "Static" ? [] : ["Reduced motion"]),
+    ...(r.timing === "Static" || r.timing === "Local interaction"
+      ? []
+      : ["Reduced motion"]),
   ],
   Delivery: ["Copy source", "Package"],
   License: ["MIT"],
@@ -323,7 +331,7 @@ function clearFilters() {
     .forEach((i) => (i.selectedIndex = 0))
 }
 function reset(all = false) {
-  engineFilter = filter = kind = ""
+  engineFilter = filter = project = kind = ""
   clearFilters()
   if (all) location.hash = "all"
   $("query").value = ""
@@ -360,11 +368,36 @@ document.onkeydown = (e) => {
 let tab = "Gallery",
   engineFilter = "",
   filter = "",
+  project = "",
   kind = "",
   reduced = false
 const preference = matchMedia("(prefers-reduced-motion: reduce)")
 const titles = { library: "UI library", motion: "Motion library" }
 const descriptions = {
+  wayfinding:
+    "Explore site headers, workspace menus, guide navigation and step-by-step flows.",
+  reports:
+    "Read trends, plan capacity and compare periods with interactive reports and sample data.",
+  forms:
+    "Try field groups, validation and live summaries. All edits stay in the preview.",
+  storefronts:
+    "Explore product choices, basket totals and delivery estimates. No orders are placed.",
+  landing:
+    "Browse 24 complete landing pages and 96 individual sections for products, events, studios and places.",
+  ...Object.fromEntries(
+    sections
+      .filter((s) =>
+        ["wayfinding", "reports", "forms", "storefronts", "landing"].includes(
+          s.id,
+        ),
+      )
+      .flatMap((s) =>
+        s.topics.map((t) => [
+          t.id,
+          "Compare five patterns in six projects. Select a pattern or explore one project at a time.",
+        ]),
+      ),
+  ),
   cards: "Browse profiles, files and activity at a glance.",
   tables: "Read, compare and summarize data in compact reports.",
   feedback:
@@ -432,8 +465,20 @@ for (const section of sections)
   for (const topic of section.topics)
     picks[topic.id] ??= Object.values(topic.groups)
       .slice(0, section.wide ? 2 : 3)
-      .map((items) => items[0])
+      .map(
+        (items, i) =>
+          items[
+            topic.categoryName
+              ? (section.topics.indexOf(topic) + i * 2) % items.length
+              : 0
+          ],
+      )
 const related = [
+  ["navigation", "wayfinding"],
+  ["forms", "brief-fields", "booking-fields"],
+  ["reports", "dashboards"],
+  ["ecommerce", "storefronts"],
+  ["landing", "blocks"],
   ["cards", "workspaces"],
   ["feedback", "actions"],
   ["tables", "data"],
@@ -447,9 +492,24 @@ const previewWindow = new IntersectionObserver(
     for (const entry of entries) {
       const scene = entry.target
       if (!scene.isConnected) continue
-      if (!entry.isIntersecting) scene.querySelector("iframe")?.remove()
-      else if (!scene.querySelector("iframe"))
-        scene.prepend(specimen(scene.recipe))
+      scene.inView = entry.isIntersecting
+      if (!scene.inView) {
+        scene.querySelector("iframe")?.remove()
+        continue
+      }
+      const r = scene.recipe
+      const render = () => {
+        if (scene.inView && scene.isConnected && !scene.querySelector("iframe"))
+          scene.prepend(specimen(r))
+      }
+      if (r.source) render()
+      else
+        ensureTopic(r.topic)
+          .then(render)
+          .catch(() => {
+            if (scene.isConnected)
+              scene.title = "Open to retry loading this example."
+          })
     }
   },
   { rootMargin: "550px 0px" },
@@ -501,7 +561,17 @@ function bar(dest, parent) {
       .join("")
   }
 }
-function draw() {
+function loadError() {
+  $("load-error").textContent = "Could not load examples. "
+  const reload = document.createElement("button")
+  reload.textContent = "Reload library"
+  reload.onclick = () => location.reload()
+  $("load-error").append(reload)
+}
+async function draw() {
+  $("load-error").replaceChildren()
+  const request = ++generation
+  opening++
   trackSection = undefined
   previewWindow.disconnect()
   const dest = current()
@@ -570,7 +640,7 @@ function draw() {
     : ""
   if (directory)
     $("intro").textContent =
-      records.length +
+      records.length.toLocaleString("en-US") +
       " examples across " +
       sections.flatMap((s) => s.topics).length +
       " collections. Preview, customize and copy the source."
@@ -644,6 +714,30 @@ function draw() {
       (value) => (showEvery = value === "All examples"),
     )
   if (!query && dest.groups) {
+    if (dest.categoryName) {
+      const label = document.createElement("label")
+      label.className = "project-choice"
+      label.textContent = "Project"
+      const field = document.createElement("select")
+      field.add(new Option("All projects", ""))
+      const allProjects = [
+        ...new Set(
+          sorted.filter((r) => r.topic === dest).map((r) => r.project),
+        ),
+      ]
+      for (const name of allProjects) field.add(new Option(name, name))
+      field.value = project
+      field.onchange = () => {
+        project = field.value
+        draw()
+        document
+          .querySelector(".project-choice select")
+          ?.focus({ preventScroll: true })
+      }
+      label.append(field)
+      options.append(label)
+      if (project) results = results.filter((r) => r.project === project)
+    }
     const choicesById = dest.groups
     choices(
       options,
@@ -700,6 +794,16 @@ function draw() {
   $("count").textContent =
     results.length === total ? total : `${results.length} of ${total}`
   if (directory) {
+    const links = document.createElement("nav")
+    links.className = "section-index"
+    links.setAttribute("aria-label", "Browse by category")
+    for (const section of sections) {
+      const link = document.createElement("a")
+      link.href = "#" + section.id
+      link.innerHTML = icon(section.category) + section.title
+      links.append(link)
+    }
+    root.append(links)
     for (const section of sections) {
       const shelf = document.createElement("section")
       shelf.className = "shelf"
@@ -717,7 +821,10 @@ function draw() {
         const first = sorted.find(
           (r) => r.id === (picks[topic.id]?.[0] || topic.items[0]),
         )
-        shelf.lastChild.append(tile(topic, first, topic.items.length))
+        const link = tile(topic, first, topic.items.length)
+        if (first.group === "Complete page") link.classList.add("page-card")
+        shelf.lastChild.append(link)
+        if (link.firstChild.recipe) previewWindow.observe(link.firstChild)
       }
       root.append(shelf)
     }
@@ -735,6 +842,25 @@ function draw() {
   }
   const live =
     !query && tab === "Gallery" && (parent?.id === "components" || parent?.wide)
+  const deferred = (live || motion) && results.some((r) => !r.source)
+  if (deferred) {
+    root.innerHTML = '<p role="status">Loading examples…</p>'
+    try {
+      await Promise.all(
+        [...new Set(results.map((r) => r.topic))].map(ensureTopic),
+      )
+    } catch {
+      if (request === generation) {
+        root.replaceChildren()
+        loadError()
+      }
+      return
+    }
+    // Only resume this render. Rebuilding the toolbar would discard focus
+    // and invalidate any modal requested while the gallery was loading.
+    if (request !== generation) return
+    root.replaceChildren()
+  }
   const cards = document.createElement("div")
   cards.className = live ? "gallery" : "cards"
   if (!query && family.wide) cards.classList.add("large")
@@ -852,6 +978,11 @@ function draw() {
     }
     trackSection()
   }
+  if (
+    deferred &&
+    [document.body, $("heading")].includes(document.activeElement)
+  )
+    followExample()
 }
 function formatsFor(r) {
   return [
@@ -1014,6 +1145,7 @@ function card(r, motion) {
   a.className = "card"
   a.dataset.id = r.id
   a.dataset.topic = r.topic.id
+  if (r.group === "Complete page") a.classList.add("page-card")
   if (r.section.id === "applications" || r.topic.standard)
     a.classList.add("application")
   a.innerHTML =
@@ -1082,6 +1214,19 @@ function show(
   customize = false,
   globalOnly = false,
 ) {
+  $("load-error").replaceChildren()
+  const ticket = ++opening
+  if (!r.source) {
+    ensureTopic(r.topic)
+      .then(() => {
+        if (ticket === opening)
+          show(r, focusCode, inlineFormat, customize, globalOnly)
+      })
+      .catch(() => {
+        if (ticket === opening) loadError()
+      })
+    return
+  }
   $("modal-title").textContent = r.title
   const options = formatsFor(r)
   $("detail").innerHTML = `<p>${r.description}</p>
@@ -1117,6 +1262,7 @@ function show(
   }
   $("width").onchange = () => ($("preview").style.width = $("width").value)
   if (r.section.wide || r.topic.standard) frame.classList.add("large-demo")
+  if (r.group === "Complete page") frame.classList.add("page-demo")
   $("customize").hidden = globalOnly
   $("customize").onclick = () => {
     $("tune").hidden = !$("tune").hidden
@@ -1256,12 +1402,13 @@ function show(
   if (focusCode) $("format").focus()
 }
 $("guide").onclick = () => {
+  opening++
   $("modal-title").textContent = "Using the library"
   $("detail").innerHTML =
-    `<p>Choose a collection in the sidebar or Browse menu. All examples opens the full grid. Use the link next to an example title to share it. Preview width buttons simulate narrower screens. Open the expanded preview for setup requirements. Application UI includes local navigation, store, account and dashboard demos. These use sample data. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
+    `<p>Choose a collection in the sidebar or Browse menu. All examples opens the full grid. Use the link next to an example title to share it. Preview width buttons simulate narrower screens. Open the expanded preview for setup requirements. Filter the new collections by project and pattern, or open Landing pages for full sites and sections. Forms and store examples use local sample data. This library accepts no submissions. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
  <h3>From preview to project</h3><ol><li>Paste HTML/CSS or JavaScript into your page. The snippet uses CSS @scope to keep styles local. Choose Full page for a standalone document. Named engines need a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Choose Tailwind to combine v4 utilities with scoped styles, React for JSX or Vue for a single-file component. Customize changes this example. Save as library defaults reuses style choices on this device. The separate package bindings keep their own API and styling. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
  <h3>Matching your theme</h3><p>Copied components inherit CSS <code>color-scheme</code>. A nearby <code>.dark</code>, <code>.light</code>, <code>data-theme</code> or <code>data-bs-theme</code> set to light or dark takes priority. For a custom theme switch, set <code>color-scheme: dark</code> or <code>color-scheme: light</code> on the component’s parent. Full pages follow your device by default. Frames have their own document, so set the theme inside the frame.</p>
- <h3>Install, update and contribute</h3>${["elements", "motion", "bindings", "laravel", "catalog"].map((x) => '<p><a href="' + git + x + '">' + x + " ↗</a></p>").join("")}`
+ <h3>Installation and updates</h3>${["elements", "motion", "bindings", "laravel", "catalog"].map((x) => '<p><a href="' + git + x + '">' + x + " ↗</a></p>").join("")}`
   $("modal").showModal()
 }
 draw()

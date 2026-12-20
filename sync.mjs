@@ -30,6 +30,22 @@ const records = [...elements, ...motion].map((r) => {
     formats,
   }
 })
+// The packaged collections are the source of truth for new routes.
+const topics = {}
+for (const r of records.filter((r) => r.topic)) {
+  const topic = (topics[r.topic] ??= {
+    id: r.topic,
+    title: r.intent,
+    categoryName: r.category,
+    standard: true,
+    groups: {},
+  })
+  ;(topic.groups[r.group] ??= []).push(r.id)
+}
+await writeFile(
+  "collections.json",
+  JSON.stringify(Object.values(topics), null, 2) + "\n",
+)
 await writeFile(
   "library.json",
   JSON.stringify({ records, variants }, null, 2) + "\n",
