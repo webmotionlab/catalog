@@ -1,7 +1,7 @@
 // Only transform the catalog's own preview styles. Source and clipboard
 // examples stay portable and keep their original art direction.
 const solid =
-  /(^|[;{])(\s*)(background(?:-color)?|color|accent-color|outline-color)\s*:\s*(#[\da-f]{3}(?:[\da-f]{3})?|white|black|var\(--ink\))(?=\s*[;}])/gi
+  /(^|[;{])(\s*)(background(?:-color)?|color|accent-color|outline-color|border(?:-(?:top|right|bottom|left|inline-start|inline-end))?(?:-color)?)\s*:\s*((?:\d+px solid )?)(#[\da-f]{3}(?:[\da-f]{3})?|white|black|var\(--ink\))(?=\s*[;}])/gi
 
 function brightness(color) {
   if (color === "white") return 255
@@ -20,10 +20,14 @@ export function previewCss(css) {
   if (!supportsPreviewTheme()) return css
   // Restrict changes to solid surfaces and ink. Keep SVGs, gradients,
   // transparency and button fills intact, including their hover states.
-  return css.replace(solid, (rule, prefix, space, property, color) => {
+  return css.replace(solid, (rule, prefix, space, property, stroke, color) => {
     const tone = brightness(color.toLowerCase())
     let night
-    if (property.startsWith("background")) {
+    if (property.startsWith("border")) {
+      // Preserve the hue of validation borders, controls and chart edges.
+      if (tone >= 145) return rule
+      night = "color-mix(in srgb, " + color + " 50%, white)"
+    } else if (property.startsWith("background")) {
       if (tone < 145) return rule
       night =
         tone > 249
@@ -34,7 +38,16 @@ export function previewCss(css) {
       night = "color-mix(in srgb, " + color + " 16%, #f5f5ff)"
     }
     return (
-      prefix + space + property + ":light-dark(" + color + ", " + night + ")"
+      prefix +
+      space +
+      property +
+      ":" +
+      stroke +
+      "light-dark(" +
+      color +
+      ", " +
+      night +
+      ")"
     )
   })
 }

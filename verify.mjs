@@ -321,6 +321,38 @@ try {
   assert.notEqual(await paint(tileDemo), demoDay)
   await page.click(".tile[href='#inputs']")
   const email = page.frameLocator("[data-id=email] iframe").locator("input")
+  const checkEdge = async (control) => {
+    const { ratio, rgb } = await control.evaluate((el) => {
+      const css = getComputedStyle(el)
+      const context = document.createElement("canvas").getContext("2d")
+      function sample(color) {
+        context.fillStyle = color
+        context.fillRect(0, 0, 1, 1)
+        return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3)
+      }
+      function luminance(rgb) {
+        const [r, g, b] = rgb
+          .map((v) => v / 255)
+          .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const rgb = sample(css.borderTopColor)
+      return {
+        rgb,
+        ratio:
+          (luminance(rgb) + 0.05) /
+          (luminance(sample(css.backgroundColor)) + 0.05),
+      }
+    })
+    assert(ratio >= 3, "Dark field edge contrast " + ratio)
+    return rgb
+  }
+  const validation = page.frameLocator("[data-id=validation] iframe")
+  const valid = await checkEdge(validation.locator("input[aria-invalid=false]"))
+  const invalid = await checkEdge(
+    validation.locator("input[aria-invalid=true]"),
+  )
+  assert(valid[1] > valid[0] && invalid[0] > invalid[1])
   const nightField = await paint(email)
   await email.fill("demo@example.com")
   await page.click("#theme")
@@ -353,7 +385,16 @@ try {
   await page.click("#close")
   await page.click("#tabs button:text-is('Grid')")
   assert.equal(await paint(email), nightField)
-  await page.click("#tabs button:text-is('Playground')")
+  for (const [view, scope] of [
+    ["States", ".specimen"],
+    ["Playground", ".sample"],
+  ]) {
+    await page.click("#tabs button:text-is('" + view + "')")
+    for (const label of ["Ink", "Violet"]) {
+      await page.selectOption("#grid [name=color]", { label })
+      await checkEdge(page.locator(scope + " input").first())
+    }
+  }
   assert.equal(await page.locator(".canvas.night").count(), 1)
   await page.click("#cats [href='#actions']")
   const reading = page.frameLocator("[data-id=preview-theme] iframe")
