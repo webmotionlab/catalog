@@ -1,5 +1,5 @@
 import { matrix, playground, syncPlaygrounds } from "./designer.js"
-import { siteTheme, syncFrame, watchFrame } from "./preview-theme.js"
+import { siteTheme, supportsPreviewTheme, syncFrame, watchFrame } from "./preview-theme.js"
 import { tile, specimen, copy, preview, motionPlayer } from "./previews.js"
 import { indexLibrary, sections } from "./sections.js"
 import { records, variants } from "./library.json"
@@ -864,7 +864,7 @@ function example(r) {
     doc.body.style.minHeight = minimum + "px"
     if (!block) {
       doc.body.style.paddingBlock = "18px"
-      doc.body.style.background = "transparent"
+      if (supportsPreviewTheme()) doc.body.style.background = "transparent"
     }
     // Resolve viewport-height heroes against a stable height while the iframe grows.
     if (r.topic.id === "heroes")

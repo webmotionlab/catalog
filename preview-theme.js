@@ -76,8 +76,12 @@ const artwork = {
   "dawn-line": "div",
   led: "div::before",
 }
-const radioFocus = "label:focus-within{outline-color:#c9caff}"
+const radioFocus =
+  "label:focus-within{outline-color:#c9caff}" +
+  "html[data-night] label:has(:checked){box-shadow:inset 0 0 0 2px #c9caff;text-decoration:underline}"
 const details = {
+  chart: "span:nth-child(6)::before{background:#bcc7ff}",
+  "storage-report": "main{--video-color:#54dabb}",
   tabs: radioFocus,
   rating: radioFocus,
   grouped: "input:focus-visible+span{outline-color:#c9caff}",
@@ -101,6 +105,9 @@ const details = {
 }
 
 function stylesFor(css, id) {
+  // Use one color for the storage bar gradient and its matching legend dot.
+  if (id === "storage-report")
+    css = css.replaceAll("#1e497c", "var(--video-color,#1e497c)")
   const selector = artwork[id]
   const art = selector ? selector + "{color-scheme:only light}" : ""
   const detail = details[id] ? "html[data-night] " + details[id] : ""

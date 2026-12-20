@@ -154,6 +154,14 @@ try {
     .locator("style")
     .textContent()
   assert.doesNotMatch(originalStyles, /data-night|light-dark\(/)
+  const fallback = blocked.frameLocator("[data-id=email] iframe")
+  assert.equal(await paint(fallback.locator("body")), "rgb(251, 251, 255)")
+  assert.equal(
+    await fallback
+      .locator("label")
+      .evaluate((el) => getComputedStyle(el).color),
+    "rgb(30, 28, 47)",
+  )
   await blocked.click("#cats [href='#buttons']")
   await blocked.click("#tabs button:text-is('Playground')")
   await blocked.click('[data-preset="Soft"]')
@@ -390,6 +398,52 @@ try {
   for (let i = 0; i < 2; i++) {
     assert.equal(await paint(budget.locator("main div")), "rgb(232, 188, 120)")
     assert.equal(await paint(budget.locator("main i")), "rgb(35, 72, 134)")
+    await page.click("#theme")
+  }
+  const storage = page.frameLocator("[data-id=storage-report] iframe")
+  for (const color of ["rgb(84, 218, 187)", "rgb(30, 73, 124)"]) {
+    assert.equal(
+      await storage
+        .locator("span")
+        .first()
+        .evaluate((el) => getComputedStyle(el, "::before").backgroundColor),
+      color,
+    )
+    assert(
+      (
+        await storage
+          .locator(".bar")
+          .evaluate((el) => getComputedStyle(el).backgroundImage)
+      ).includes(color),
+    )
+    await page.click("#theme")
+  }
+  await page.click("#cats [href='#inputs']")
+  for (const decoration of ["underline", "none"]) {
+    for (const id of ["tabs", "rating"]) {
+      const selected = page
+        .frameLocator("[data-id=" + id + "] iframe")
+        .locator("label:has(:checked)")
+      assert.equal(
+        await selected.evaluate(
+          (el) => getComputedStyle(el).textDecorationLine,
+        ),
+        decoration,
+      )
+    }
+    await page.click("#theme")
+  }
+  await page.click("#cats [href='#data']")
+  const peak = page
+    .frameLocator("[data-id=chart] iframe")
+    .locator("span:nth-child(6)")
+  for (const color of ["rgb(188, 199, 255)", "rgb(37, 56, 191)"]) {
+    assert.equal(
+      await peak.evaluate(
+        (el) => getComputedStyle(el, "::before").backgroundColor,
+      ),
+      color,
+    )
     await page.click("#theme")
   }
   await page.click("#cats [href='#surfaces']")
