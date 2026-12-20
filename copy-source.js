@@ -48,7 +48,65 @@ const accents = {
   donut: "main div{color:#192034}",
 }
 
-function colors(css, id) {
+// These layouts start with light type on a dark section. Pair the original
+// ink with a light page surface instead of darkening it a second time.
+const darkSections = {
+  mono: "#d2ff43",
+  agency: "#d4ff37",
+  "studio-footer": "white",
+  "type-foundry": "#fadd99",
+  observatory: "#ecf1ff",
+  runner: "#dfff61",
+  "service-menu": "#fff2ee",
+  pass: "#f4ffce",
+  venue: "#ffd5a1",
+  rental: "#d6fc84",
+  usage: "white",
+  "portfolio-footer": "#f7dfb3",
+  "legal-footer": "#eef6ff",
+  "meetup-footer": "#caf4d3",
+  "pod-footer": "#f8e9ff",
+  "support-footer": "white",
+}
+function canvasColors({ id, color }) {
+  const ink = darkSections[id]
+  if (ink) {
+    let rules =
+      "body{background-color:light-dark(#faf9f6," +
+      color +
+      ");color:light-dark(" +
+      color +
+      "," +
+      ink +
+      ")}"
+    if (id === "service-menu")
+      rules +=
+        "section:last-child{background:light-dark(#482536,#fff2ee);color:light-dark(#fff2ee,#482536)}"
+    if (id === "studio-footer") rules += "footer{color:inherit}"
+    if (id === "support-footer")
+      rules += "footer>p{color:light-dark(#12523c,#acf3cf)}"
+    if (id === "venue") rules += "li p{color:light-dark(#172344,white)}"
+    if (id === "rental")
+      rules +=
+        "select{background:light-dark(white,#212b1c)}input{accent-color:light-dark(#212b1c,#d6fc84)}"
+    if (id === "mono")
+      rules +=
+        "header{color:inherit}p{color:light-dark(#191820,white)}details{background:light-dark(#faf9f6,#191820)}"
+    if (id === "agency") rules += "h1{color:inherit}header::after{opacity:.5}"
+    return "@supports (color:light-dark(white,black)){" + rules + "}"
+  }
+  // Light-emitting artwork needs a dark backdrop in both palettes.
+  if (
+    ["#12152b", "#1c1729", "#162821", "#191623", "#161829", "#272334"].includes(
+      color,
+    )
+  )
+    return "body{background-color:light-dark(" + color + ",#0d0e18)}"
+  return ""
+}
+
+function colors(css, recipe) {
+  const { id } = recipe
   let result = adaptiveCss(css, true)
   const special = {
     "storage-report": ["#1e497c", "#54dabb"],
@@ -73,7 +131,7 @@ function colors(css, id) {
     result +=
       '\n:is(button[aria-pressed="true"],button[aria-current]:not([aria-current="false"]),label:has(input[type=radio]:checked)){text-decoration:underline;text-underline-offset:2px}'
   }
-  return result
+  return result + "\n" + canvasColors(recipe)
 }
 
 function localMarkup(markup) {
@@ -155,6 +213,11 @@ function component(r, css) {
         'const b = document.createElement("button")',
         'const b = document.createElement("button")\n      b.type = "button"',
       )
+    if (r.id === "validation")
+      code = code.replace(
+        'note.id="note-"+i',
+        'let id = "wml-validation-note-" + i\n while (root.getRootNode().getElementById(id)) id += "-"\n note.id = id',
+      )
     // The advertised Alt+J shortcut must work before the control has focus.
     if (r.id === "key-action")
       code = code.replace(
@@ -203,7 +266,7 @@ function component(r, css) {
 
 export function sourceFor(r, format, variants) {
   if (r.formats.includes(format)) return adapter(format, variants[format])
-  const css = colors(r.source.split("<style>")[1].split("</style>")[0], r.id)
+  const css = colors(r.source.split("<style>")[1].split("</style>")[0], r)
   if (format === r.tech) return component(r, css)
   const pageStyle =
     "<style>\n" + themeRules("html, body") + "\n" + readable(css) + "\n</style>"

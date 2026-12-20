@@ -195,6 +195,47 @@ export async function verifyCopies(browser, records, variants) {
     await page.click(".wml-review > button")
     await page.click('[value="cancel"]')
     await page.getByText("Canceled").waitFor()
+    await mount(
+      '<span id="note-0">Host</span><span id="wml-validation-note-0">Host</span>' +
+        copy("validation") +
+        copy("validation"),
+    )
+    await page.waitForSelector(".wml-validation input[aria-describedby]")
+    assert(
+      await page
+        .locator(".wml-validation input")
+        .evaluateAll(
+          (els) =>
+            els.length === 4 &&
+            els.every(
+              (el) =>
+                document.getElementById(el.getAttribute("aria-describedby")) ===
+                el.nextElementSibling,
+            ),
+        ),
+    )
+    await mount(
+      '<main data-theme="light">' +
+        copy("legal-footer") +
+        copy("type-foundry") +
+        "</main>",
+    )
+    for (const selector of [".wml-legal-footer", ".wml-type-foundry"]) {
+      const palette = () =>
+        page
+          .locator(selector)
+          .evaluate((el) => [
+            getComputedStyle(el).backgroundColor,
+            getComputedStyle(el).color,
+          ])
+      const [surface, ink] = await palette()
+      await page.locator("main").evaluate((el) => (el.dataset.theme = "dark"))
+      const [nightSurface, nightInk] = await palette()
+      assert.equal(surface, "rgb(250, 249, 246)")
+      assert.equal(ink, nightSurface)
+      assert.notEqual(ink, nightInk)
+      await page.locator("main").evaluate((el) => (el.dataset.theme = "light"))
+    }
     await mount(copy("email", "Full page"))
     assert.equal(await paint("input"), night)
     await html.evaluate((el) => (el.className = "light"))
