@@ -354,6 +354,29 @@ try {
       "24px"
     )
       throw Error("Button face radius")
+    for (const id of [
+      "sessions",
+      "bio",
+      "timezone",
+      "view-order",
+      "return-guide",
+      "role-table",
+      "cart",
+      "billing-log",
+      "space-picker",
+      "coffee-plan",
+      "sales-view",
+      "activity-filter",
+      "invoice-totals",
+    ]) {
+      host.innerHTML = render(id, { primary: "#116252", secondary: "#e59928" })
+      const control = host.querySelector("textarea,select")
+      if (
+        !control ||
+        getComputedStyle(control).borderInlineStartColor !== "rgb(17, 98, 82)"
+      )
+        throw Error(id + " primary accent")
+    }
     mount("password")
     if (
       host.querySelector("input").getBoundingClientRect().right >

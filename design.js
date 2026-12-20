@@ -163,7 +163,14 @@ export function designCss(t, recipe) {
       " :is(input,select,textarea,article,details,section):not([aria-invalid])",
     s && "border-color:" + s,
   )
-  if (p) rule(root + " article", "border-inline-start-color:" + p)
+  if (p) {
+    rule(root + " article", "border-inline-start-color:" + p)
+    rule(
+      root +
+        " :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),textarea,select):not([aria-invalid],:disabled)",
+      "border-inline-start:3px solid " + p,
+    )
+  }
   rule(
     buttonFace ? root + " button" + buttonFace : surface,
     t.radius && "border-radius:" + t.radius + "px",
