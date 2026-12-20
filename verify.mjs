@@ -26,7 +26,20 @@ try {
     (err) => console.error(err.message) || errors.push(err.message),
   )
   await page.goto(server.resolvedUrls.local[0])
-  await page.waitForSelector(".card")
+  await page.waitForSelector(".tile")
+  const topics = sections.flatMap((s) => s.topics)
+  const ids = (id) => topics.find((t) => t.id === id).items
+  const checkDirectory = async () => {
+    await page.waitForSelector(".tile")
+    assert.deepEqual(
+      await page
+        .locator(".tile")
+        .evaluateAll((tiles) => tiles.map((el) => el.hash.slice(1))),
+      topics.map((t) => t.id),
+    )
+    assert.equal(await page.locator(".shelf").count(), sections.length)
+  }
+  await checkDirectory()
   await mkdir("evidence", { recursive: true })
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 920 })
@@ -40,6 +53,41 @@ try {
       ),
     )
   }
+  await page.click("#phone button:first-of-type")
+  assert.equal(await page.evaluate(() => document.activeElement.id), "query")
+  await page.selectOption("#jump", "inputs")
+  await page.selectOption(".anchors select", "password")
+  assert.equal(
+    await page.evaluate(
+      () => document.activeElement.closest("article").dataset.id,
+    ),
+    "password",
+  )
+  await page.click("#tabs button:text-is('States')")
+  await page.click("#theme")
+  assert.equal(
+    await page
+      .locator(".specimen label")
+      .first()
+      .evaluate((el) => getComputedStyle(el).color),
+    "rgb(255, 255, 255)",
+  )
+  await page.click("#theme")
+  await page.selectOption("#jump", "actions")
+  const review = page.frameLocator("[data-id=review] iframe")
+  await review.locator("body>button").press("Enter")
+  assert(
+    await review
+      .locator("dialog")
+      .evaluate((el) => el.clientHeight >= el.scrollHeight),
+  )
+  await review.locator("[value=keep]").press("Enter")
+  await review.getByText("Kept edits").waitFor()
+  await page.click("#phone a[href='#saved']")
+  await page.waitForSelector(".empty")
+  await page.click("#phone a[href='#library']")
+  await checkDirectory()
+  await page.click("#tabs a[href='#all']")
   await page.locator(".meta>button:first-child").first().click()
   for (const width of [320, 600]) {
     await page.selectOption("#width", width + "px")
@@ -57,7 +105,7 @@ try {
       },
     }),
   )
-  await blocked.goto(server.resolvedUrls.local[0])
+  await blocked.goto(server.resolvedUrls.local[0] + "#all")
   await blocked.click("#theme")
   await blocked.locator(".meta button:last-child").first().click()
   assert.equal(
@@ -72,19 +120,20 @@ try {
     await page.waitForFunction(
       (expected) =>
         Array.from(
-          document.querySelectorAll(".card"),
+          document.querySelectorAll(".card, .example"),
           (c) => c.dataset.id,
         ).join() === expected.join(),
       ids,
     )
     assert.deepEqual(
       await page
-        .locator(".card")
+        .locator(".card, .example")
         .evaluateAll((cards) => cards.map((c) => c.dataset.id)),
       ids,
     )
   }
-  await expectItems(sections.flatMap((s) => s.topics.map((t) => t.items[0])))
+  await page.selectOption("#jump", "library")
+  await checkDirectory()
   const direct = await context.newPage()
   await direct.goto(server.resolvedUrls.local[0] + "#heroes")
   await direct.waitForSelector(".card")
@@ -95,20 +144,20 @@ try {
     await direct.evaluate(() => document.activeElement.id),
     "heading",
   )
-  assert.equal(await direct.locator(".card").count(), 4)
+  assert.equal(await direct.locator(".card").count(), ids("heroes").length)
   await direct.close()
   await page.focus("#jump")
   await page.keyboard.type("actions", { delay: 55 })
   await page.waitForURL("**/#actions", { timeout: 3500 })
-  await expectItems(sections[3].topics[0].items)
+  await expectItems(ids("actions"))
   assert.equal(await page.evaluate(() => document.activeElement.id), "jump")
   await page.goBack()
-  await expectItems(sections.flatMap((s) => s.topics.map((t) => t.items[0])))
+  await checkDirectory()
   await page.selectOption("#jump", "heroes")
-  await expectItems(sections[0].topics[0].items)
+  await expectItems(ids("heroes"))
   await page.click("#toggle")
   await page.check("#tech input[value='HTML/CSS']")
-  assert.equal(await page.locator(".card").count(), 4)
+  assert.equal(await page.locator(".card").count(), ids("heroes").length)
   await page.click("#reset")
   await page.click("#toggle")
   await page.selectOption("#jump", "library")
@@ -144,36 +193,154 @@ try {
     await page.click(".view[href='#" + section.id + "']")
     await expectItems(section.topics.flatMap((t) => t.items))
     for (const topic of section.topics) {
-      await page.click("#cats [href='#" + topic.id + "']")
+      await page.click(
+        (section.id === "effects" ? "#tabs" : "#cats") +
+          " [href='#" +
+          topic.id +
+          "']",
+      )
       await page.waitForFunction(
         (title) => document.querySelector("h1").textContent === title,
         topic.title,
       )
       await expectItems(topic.items)
     }
-    await page.click("#cats [href='#library']")
+    await page.click("#trail [href='#library']")
+    await checkDirectory()
   }
+  await page.click(".tile[href='#buttons']")
+  await expectItems(ids("buttons"))
+  await page.click("#options button:text-is('Groups')")
+  await expectItems(["grouped", "split"])
+  await page.click('[data-id="split"] .inlineCode')
+  await page.click('[data-id="split"] .quickcopy')
+  await page.waitForSelector('[data-id="split"] output:not(:empty)')
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    records.find((r) => r.id === "split").source,
+  )
+  await page.click("#tabs button:text-is('States')")
+  assert.equal(await page.locator(".specimen").count(), 25)
+  await page.selectOption(".matrixControls [name=size]", "L")
+  assert.equal(
+    await page
+      .locator(".specimen button")
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontSize),
+    "17px",
+  )
+  await page.click("#tabs button:text-is('Playground')")
+  await page.click('[data-preset="Split"]')
+  await page.fill(".adjust [name=label]", "class=4 Save & <publish>")
+  await page.selectOption(".adjust [name=color]", { label: "Green" })
+  await page.check(".adjust [name=disabled]")
+  assert.equal(await page.locator(".sample button:disabled").count(), 2)
+  for (const format of ["React", "Vue", "Blade", "HTML"]) {
+    await page.selectOption(".codebar select", format)
+    await page.click(".codebar button")
+    await page.waitForSelector(".workspace output:not(:empty)")
+    const code = await page.textContent(".workspace code")
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      code,
+    )
+    assert(
+      code.includes("#087050") &&
+        code.includes("class=4 Save &#38; &#60;publish&#62;"),
+    )
+    if (format === "React") assert.equal(code.match(/className=/g)?.length, 3)
+    if (format === "Vue") assert(code.includes("<style scoped>"))
+  }
+  await page.selectOption(".codebar select", "Vue")
+  await page.click(".workbar button")
+  await page.fill("#query", "button")
+  await page.waitForSelector(".found")
+  await page.fill("#query", "")
+  assert.equal(
+    await page.inputValue(".adjust [name=label]"),
+    "class=4 Save & <publish>",
+  )
+  assert.equal(await page.inputValue(".codebar select"), "Vue")
+  assert.equal(
+    await page.locator(".canvas.night .sample button:disabled").count(),
+    2,
+  )
+  await page.click(".adjust button")
+  assert.equal(await page.inputValue(".codebar select"), "HTML")
+  assert.equal(await page.inputValue(".adjust [name=label]"), "Create project")
+  await page.click("#trail a[href='#library']")
+  await checkDirectory()
+  await page.click(".view[href='#motion']")
+  await page.waitForSelector("[data-id=orbit] .transport input:enabled")
+  await page.locator("[data-id=orbit] .transport input").evaluate((el) => {
+    el.value = 50
+    el.dispatchEvent(new Event("input"))
+  })
+  assert.equal(
+    await page.textContent("[data-id=orbit] .transport small"),
+    "2.4 / 4.8s",
+  )
+  await page
+    .locator("[data-id=wipe] .transport input:enabled")
+    .evaluate((el) => {
+      el.value = 50
+      el.dispatchEvent(new Event("input"))
+    })
+  const clip = await page
+    .frameLocator("[data-id=wipe] iframe")
+    .locator("body>div")
+    .evaluate((el) => getComputedStyle(el).clipPath)
+  const inset = Number(clip.match(/([\d.]+)%/)?.[1])
+  assert(inset > 0 && inset < 100, "Expected a partial wipe, got " + clip)
+  await page.click("#options .outline")
+  await page.click("#options button:text-is('CSS')")
+  assert.equal(
+    await page.locator(".transport").count(),
+    records.filter((r) => r.category === "Motion" && r.tech === "HTML/CSS")
+      .length,
+  )
+  await page.check("#options input")
+  await page.waitForSelector("#options .outline:disabled")
+  assert.equal(await page.locator(".transport :enabled").count(), 0)
+  await page.uncheck("#options input")
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.waitForSelector("#options input:disabled")
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.waitForSelector("#options input:enabled")
   await page.fill("#query", "light & glow")
-  await expectItems(sections[1].topics[0].items)
+  await page.click("#tabs button:text-is('Collections')")
+  assert.equal(await page.locator(".found a").count(), 1)
+  assert.equal(await page.locator(".card").count(), 0)
+  await page.click("#tabs button:text-is('Examples')")
+  assert.equal(await page.locator(".found a").count(), 0)
+  await expectItems(ids("lighting"))
+  await page.click("#trail a[href='#library']")
+  await checkDirectory()
+  await page.fill("#query", "light & glow")
+  await expectItems(ids("lighting"))
   await page.click("#clearSearch")
   await page.click("#toggle")
   await page.check("#tech input[value='Vue']")
   await expectItems(["save", "disclosure"])
   await page.click("#reset")
   await page.click("#toggle")
+  await page.click("#tabs a[href='#all']")
   await page.click('[data-id="save"] .meta button:last-child')
   await page.click("#cats [href='#saved']")
   await expectItems(["save"])
   await page.reload()
   await expectItems(["save"])
+  await page.fill("#query", "  ")
   await page.click('[data-id="save"] .meta button:last-child')
   await expectItems([])
+  assert.equal(await page.textContent("#count"), "0")
+  await page.fill("#query", "no-such-example")
+  assert.match(await page.textContent(".empty"), /No matches/)
   await page.click("#cats [href='#all']")
   await expectItems(indexLibrary(records).map((r) => r.id))
   for (const r of records) {
     await page
-      .locator(".meta>button:first-child")
-      .filter({ hasText: r.title })
+      .locator('[data-id="' + r.id + '"] .meta>button:first-child')
       .click()
     const frame = page.frameLocator("#preview")
     await frame.locator("body > :first-child").waitFor({ state: "attached" })
@@ -183,6 +350,55 @@ try {
       await page.evaluate(() => navigator.clipboard.readText()),
       r.source,
     )
+    if (r.id === "press") {
+      const press = frame.locator("button")
+      for (const mode of ["Static", "Live", "Reduced"]) {
+        if (mode === "Reduced")
+          await page.emulateMedia({ reducedMotion: "reduce" })
+        else {
+          await page.selectOption("#mode", mode)
+          await page.waitForFunction((mode) => {
+            const style = document
+              .querySelector("#preview")
+              .contentDocument.querySelector("style")
+            return (
+              style &&
+              style.textContent.includes("@media all") === (mode === "Static")
+            )
+          }, mode)
+        }
+        await press.focus()
+        const initial = await press.getAttribute("aria-pressed")
+        await page.keyboard.down("Space")
+        try {
+          const transform = await press.locator("span").evaluate(async (el) => {
+            await Promise.all(el.getAnimations().map((a) => a.finished))
+            return getComputedStyle(el).transform
+          })
+          if (mode === "Live") assert.match(transform, /0\.94/)
+          else assert.equal(transform, "none")
+        } finally {
+          await page.keyboard.up("Space")
+        }
+        assert.notEqual(await press.getAttribute("aria-pressed"), initial)
+        const box = await press.boundingBox()
+        await press.click({ position: { x: 1, y: box.height / 2 }, delay: 220 })
+        assert.equal(await press.getAttribute("aria-pressed"), initial)
+      }
+      await page.emulateMedia({
+        reducedMotion: "no-preference",
+        forcedColors: "active",
+      })
+      await press.press("Space")
+      const decoration = () =>
+        press
+          .locator("span")
+          .evaluate((el) => getComputedStyle(el).textDecorationLine)
+      assert.equal(await decoration(), "underline")
+      await press.press("Space")
+      assert.equal(await decoration(), "none")
+      await page.emulateMedia({ forcedColors: "none" })
+    }
     if (r.id === "board") {
       const task = frame.getByRole("button", { name: "Brief" })
       await task.press("Enter")

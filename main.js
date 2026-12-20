@@ -1,7 +1,11 @@
+import { matrix, playground } from "./designer.js"
+import { tile, specimen, copy, preview, motionPlayer } from "./previews.js"
 import { indexLibrary, sections } from "./sections.js"
 import { records, variants } from "./library.json"
 const $ = (id) => document.getElementById(id)
 const paths = {
+  copy: "M9 8h11v13H9z M5 16H3V3h11v2",
+  guide: "M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h4",
   All: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   Components: "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5m-9 5v10",
   Motion: "M4 5l8 7-8 7m9-14 8 7-8 7",
@@ -18,6 +22,18 @@ const icon = (k) =>
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
   paths[k] +
   '"/></svg>'
+$("savedLink").innerHTML = icon("Saved")
+Array.from($("phone").children).forEach((el, i) =>
+  el.insertAdjacentHTML(
+    "afterbegin",
+    icon(["All", "search", "Saved", "guide"][i]),
+  ),
+)
+$("phone").children[1].onclick = () => {
+  $("query").focus()
+  window.scrollTo(0, 0)
+}
+$("phone").children[3].onclick = () => $("guide").click()
 $("lens").innerHTML = icon("search")
 $("theme").innerHTML = icon("moon")
 $("toggle").innerHTML = icon("filter") + "Filters"
@@ -42,6 +58,22 @@ const saved = new Set(
     : [],
 )
 let dark = readPreference("theme") === "dark"
+let motionDark = readPreference("motion-theme") !== "light"
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]')
+  if (
+    link &&
+    !event.defaultPrevented &&
+    link.hash === location.hash &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  ) {
+    event.preventDefault()
+    navigate()
+  }
+})
 const stacks = [
   "HTML/CSS",
   "JavaScript",
@@ -116,6 +148,10 @@ jump.onchange = () => {
 window.addEventListener("popstate", endTyping)
 window.addEventListener("hashchange", navigate)
 function navigate() {
+  filter = kind = ""
+  tab = "Gallery"
+  $("query").value = ""
+  $("filters").hidden = true
   if ($("modal").open) $("modal").close()
   draw()
   if (document.activeElement !== $("jump"))
@@ -194,11 +230,12 @@ for (const key of Object.keys(specs(records[0]))) {
   }
 }
 function reset(all = false) {
+  filter = kind = ""
   selected = {}
   if (all) location.hash = "all"
   $("query").value = ""
   document
-    .querySelectorAll("main input[type=checkbox]")
+    .querySelectorAll("#filters input[type=checkbox]")
     .forEach((i) => (i.checked = false))
   document
     .querySelectorAll("#filters select")
@@ -214,7 +251,10 @@ $("toggle").onclick = () => {
   $("filters").hidden = !$("filters").hidden
   $("toggle").setAttribute("aria-expanded", String(!$("filters").hidden))
 }
-$("query").oninput = draw
+$("query").oninput = () => {
+  kind = ""
+  draw()
+}
 document.onkeydown = (e) => {
   if (
     e.key.toLowerCase() === "k" &&
@@ -229,113 +269,372 @@ document.onkeydown = (e) => {
     $("query").focus()
   }
 }
-function preview(r, still = false) {
-  let html = still ? r.still : r.source
-  if (r.engine)
-    html = html.replace(
-      'from "' + r.engine + '"',
-      'from "/engines/' + r.engine + '.js"',
-    )
-  return html
+let tab = "Gallery",
+  filter = "",
+  kind = "",
+  reduced = false
+const preference = matchMedia("(prefers-reduced-motion: reduce)")
+const titles = { library: "Browse library", motion: "Motion library" }
+const groups = {
+  buttons: {
+    Basic: ["primary", "secondary", "danger"],
+    "With icons": ["icons"],
+    Groups: ["grouped", "split"],
+    Animated: ["press", "busy"],
+  },
+  inputs: {
+    "Text fields": ["email", "prefix", "validation", "password"],
+    Choices: ["rating", "tabs"],
+    Counters: ["count", "quantity"],
+  },
+  heroes: {
+    Centered: ["album", "mono"],
+    Split: ["ridge", "vinyl", "summit"],
+    Editorial: ["hero", "agency"],
+  },
+}
+function choices(root, options, active, select) {
+  const row = document.createElement("div")
+  row.className = "choices"
+  for (const text of options) {
+    const button = document.createElement("button")
+    button.textContent = text
+    button.setAttribute("aria-pressed", String(text === active))
+    button.onclick = () => {
+      if (text === active) return
+      select(text)
+      draw()
+      Array.from(root.querySelectorAll("button"))
+        .find((el) => el.textContent === text)
+        ?.focus({ preventScroll: true })
+    }
+    row.append(button)
+  }
+  root.append(row)
+}
+function bar(dest, parent) {
+  const root = $("tabs")
+  if (!parent && dest.id === "library") {
+    root.innerHTML =
+      '<a href="#library" aria-current="page">All</a>' +
+      sections
+        .map((s) => '<a href="#' + s.id + '">' + s.title + "</a>")
+        .join("") +
+      '<a href="#all">All examples ↗</a>'
+  }
+  if (parent?.id === "components") {
+    choices(root, ["Gallery", "States", "Playground"], tab, (v) => {
+      tab = v
+      filter = ""
+    })
+  }
+  if (dest.category || parent?.id === "effects") {
+    const family = parent || dest
+    root.innerHTML = [{ id: family.id, title: "All" }, ...family.topics]
+      .map(
+        (t) =>
+          '<a href="#' +
+          t.id +
+          '" ' +
+          (t.id === dest.id ? 'aria-current="page"' : "") +
+          ">" +
+          t.title +
+          "</a>",
+      )
+      .join("")
+  }
 }
 function draw() {
   const dest = current()
-  document.documentElement.classList.toggle("dark", dark)
-  $("theme").setAttribute("aria-pressed", String(dark))
-  updateCounts()
+  const parent = sections.find((s) => s.topics.includes(dest))
   const query = $("query").value.trim().toLowerCase()
   const active = Object.values(selected).flat().length
+  const globalSearch = Boolean(query)
+  const directory = dest.id === "library" && !query && !active
+  const family = parent || dest
+  const motion = family.id === "motion" && !query
+  const still = reduced || preference.matches
+  const designing = !query && parent?.id === "components" && tab !== "Gallery"
+  const appearance = motion ? motionDark : dark
+  document.documentElement.classList.toggle("dark", appearance)
+  Array.from($("phone").children).forEach((el, i) => {
+    if (i === (query ? 1 : dest.id === "saved" ? 2 : 0))
+      el.setAttribute("aria-current", "page")
+    else el.removeAttribute("aria-current")
+  })
+  document.documentElement.classList.toggle("cinema", motion)
+  $("theme").setAttribute("aria-pressed", String(appearance))
+  $("library").className =
+    "wrap " +
+    (directory || dest.id === "effects" || designing ? "wide " : "") +
+    (query ? "results" : family.id)
+  $("library").dataset.topic = parent ? dest.id : ""
+  $("toggle").hidden = designing
+  if (designing) $("filters").hidden = true
+  $("toggle").setAttribute("aria-expanded", String(!$("filters").hidden))
   $("toggle").innerHTML =
     icon("filter") + "Filters" + (active ? " (" + active + ")" : "")
-  const results = sorted.filter(
-    (r) =>
-      matches(r, dest) &&
-      Object.entries(selected).every(
-        ([k, v]) => !v.length || v.some((x) => specs(r)[k].includes(x)),
-      ) &&
-      [
-        r.title,
-        r.description,
-        r.category,
-        r.section.title,
-        r.topic.title,
-        r.intent,
-        r.engine,
-        ...specs(r).Technology,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-  )
-  const overview = dest.id === "library" && !query && !active
-  const parent = sections.find((s) => s.topics.includes(dest))
+  updateCounts()
+  const root = $("grid"),
+    tabs = $("tabs"),
+    options = $("options")
+  root.replaceChildren()
+  tabs.replaceChildren()
+  options.replaceChildren()
   $("trail").innerHTML =
-    dest.id === "library"
-      ? overview
-        ? ""
-        : '<button id="clearSearch">Clear search and filters</button>'
-      : '<a href="#library">← Overview</a>' +
-        (parent
-          ? ' / <a href="#' + parent.id + '">' + parent.title + "</a>"
-          : "") +
-        (active || query
-          ? '<button id="clearSearch">Clear search and filters</button>'
-          : "")
+    (!directory ? '<a href="#library">Library</a>' : "") +
+    (parent && !query
+      ? ' / <a href="#' + parent.id + '">' + parent.title + "</a>"
+      : "") +
+    (active || query
+      ? '<button id="clearSearch">Clear search and filters</button>'
+      : "")
   if ($("clearSearch")) $("clearSearch").onclick = () => reset(false)
-  $("heading").textContent =
-    dest.id === "library" ? "Explore library" : dest.title
-  $("count").textContent = results.length
+  $("heading").textContent = query
+    ? "Search results"
+    : titles[dest.id] || dest.title
   document.title = $("heading").textContent + " · WebMotionLab"
-  $("grid").replaceChildren()
-  if (overview || dest.category) {
-    for (const group of overview ? sections : dest.topics) {
-      const entries = results.filter((r) => matches(r, group))
-      if (!entries.length) continue
-      const section = document.createElement("section")
-      section.className = "shelf " + group.id
-      const heading = document.createElement("h2")
-      heading.innerHTML =
-        '<a href="#' +
-        group.id +
-        '">' +
-        (overview ? icon(group.category) : "") +
-        group.title +
-        "</a>" +
-        (overview
-          ? '<a class="view" aria-label="View all ' +
-            entries.length +
-            " " +
-            group.title +
-            '" href="#' +
-            group.id +
-            '">View all ' +
-            entries.length +
-            ' <span aria-hidden="true">→</span></a>'
-          : "<small>" + entries.length + "</small>")
-      section.append(heading)
-      const cards = document.createElement("div")
-      cards.className = "cards"
-      const visible = overview
-        ? group.topics.map((topic) => entries.find((r) => r.topic === topic))
-        : entries
-      for (const r of visible) cards.append(card(r))
-      section.append(cards)
-      $("grid").append(section)
+  $("count").hidden = designing
+  if (!query) bar(dest, parent)
+  if (designing) {
+    if (tab === "States") matrix(root, dest.id)
+    else playground(root, dest.id, copy)
+    return
+  }
+  const facets = sorted.filter((r) =>
+    Object.entries(selected).every(
+      ([k, v]) => !v.length || v.some((x) => specs(r)[k].includes(x)),
+    ),
+  )
+  let results = facets.filter((r) =>
+    globalSearch
+      ? [
+          r.title,
+          r.description,
+          r.category,
+          r.section.title,
+          r.topic.title,
+          r.intent,
+          r.engine,
+          ...specs(r).Technology,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(query)
+      : matches(r, dest),
+  )
+  if (query) {
+    choices(
+      tabs,
+      ["All results", "Collections", "Examples"],
+      kind || "All results",
+      (v) => (kind = v),
+    )
+    const topics = sections
+      .flatMap((s) => s.topics)
+      .filter((t) => results.some((r) => r.topic === t))
+    if (kind !== "Examples" && topics.length) {
+      const row = document.createElement("div")
+      row.className = "found"
+      for (const topic of topics) {
+        const a = document.createElement("a")
+        a.href = "#" + topic.id
+        a.innerHTML = topic.title + " <span>→</span>"
+
+        row.append(a)
+      }
+      root.innerHTML = "<h2>Collections</h2>"
+      root.append(row)
     }
-  } else {
-    const cards = document.createElement("div")
-    cards.className = "cards"
-    for (const r of results) cards.append(card(r))
-    $("grid").append(cards)
+    if (kind === "Collections" && topics.length) {
+      $("count").textContent = topics.length
+      return
+    }
+    if (results.length)
+      root.insertAdjacentHTML("beforeend", "<h2>Examples</h2>")
+  }
+  if (!query && groups[dest.id]) {
+    const choicesById = groups[dest.id]
+    choices(
+      options,
+      ["All", ...Object.keys(choicesById)],
+      filter || "All",
+      (v) => (filter = v === "All" ? "" : v),
+    )
+    if (filter)
+      results = results.filter((r) => choicesById[filter].includes(r.id))
+  }
+  if (motion) {
+    const engine = (r) =>
+      r.engine || (r.tech === "JavaScript" ? "Web Animations" : "CSS")
+    choices(
+      options,
+      [
+        "All engines",
+        ...new Set(sorted.filter((r) => matches(r, dest)).map(engine)),
+      ],
+      filter || "All engines",
+      (v) => (filter = v === "All engines" ? "" : v),
+    )
+    if (filter) results = results.filter((r) => engine(r) === filter)
+    const label = document.createElement("label")
+    label.innerHTML = '<input type="checkbox"> Reduced motion'
+    const box = label.firstChild
+    box.checked = still
+    box.disabled = preference.matches
+    box.onchange = () => {
+      reduced = box.checked
+      draw()
+      options.querySelector("input").focus()
+    }
+    const replay = document.createElement("button")
+    replay.textContent = "↻ Replay all"
+    replay.className = "outline"
+    replay.disabled = still || !results.length
+    replay.onclick = () =>
+      root.querySelectorAll(".transport button").forEach((b) => b.click())
+    options.append(label, replay)
+  }
+  $("count").textContent = results.length
+  if (directory) {
+    for (const section of sections) {
+      const shelf = document.createElement("section")
+      shelf.className = "shelf"
+      shelf.innerHTML =
+        '<h2><a href="#' +
+        section.id +
+        '">' +
+        section.title +
+        '</a><a class="view" aria-label="View all ' +
+        section.title +
+        '" href="#' +
+        section.id +
+        '">View all →</a></h2><div class="tiles"></div>'
+      for (const topic of section.topics) {
+        const first = sorted.find((r) => r.topic === topic)
+        shelf.lastChild.append(tile(topic, first, topic.items.length))
+      }
+      root.append(shelf)
+    }
+    return
   }
   if (!results.length) {
-    $("grid").innerHTML =
+    root.innerHTML =
       '<div class="empty">' +
-      (dest.id === "saved" && !saved.size
+      (!query && dest.id === "saved" && !saved.size
         ? "Use the bookmark icon on any example to save it here."
         : "No matches.") +
       " <button>Show all examples</button></div>"
-    $("grid").querySelector("button").onclick = () => reset(true)
+    root.querySelector("button").onclick = () => reset(true)
+    return
+  }
+  const live = !query && parent?.id === "components"
+  const cards = document.createElement("div")
+  cards.className = live ? "gallery" : "cards"
+  if (!query && family.id === "blocks") cards.classList.add("large")
+  if (live && dest.id === "inputs") {
+    const index = document.createElement("div")
+    index.className = "anchors"
+    index.innerHTML = "<strong>On this page</strong>"
+    const picker = document.createElement("select")
+    picker.setAttribute("aria-label", "Jump to form example")
+    picker.add(new Option("On this page…", ""))
+    picker.onchange = () => {
+      if (!picker.value) return
+      const id = picker.value
+      picker.selectedIndex = 0
+      jumpTo(id)
+    }
+    index.append(picker)
+    function jumpTo(id) {
+      const title = cards.querySelector('[data-id="' + id + '"] h2')
+      title.focus({ preventScroll: true })
+      title.scrollIntoView({ block: "start" })
+    }
+    results.forEach((r) => {
+      picker.add(new Option(r.title, r.id))
+      const button = document.createElement("button")
+      button.textContent = r.title
+      button.onclick = () => jumpTo(r.id)
+      index.append(button)
+    })
+    cards.append(index)
+  }
+  for (const r of results) {
+    const el = live ? example(r) : card(r)
+    if (motion) motionPlayer(el, r, still)
+    cards.append(el)
+  }
+  root.append(cards)
+}
+function example(r) {
+  const row = document.createElement("article")
+  row.dataset.id = r.id
+  row.className = "example"
+  row.innerHTML =
+    '<div class="exampleBar"><h2 tabindex="-1">' +
+    r.title +
+    '</h2><button class="inlineCode" aria-pressed="false">Code</button><button class="icon quickcopy" aria-label="Copy ' +
+    r.title +
+    '">' +
+    icon("copy") +
+    '</button><button class="icon save" aria-label="Save ' +
+    r.title +
+    '">' +
+    icon("Saved") +
+    "</button></div><p>" +
+    r.description +
+    '</p><div class="demo"></div><pre hidden tabindex="0"><code></code></pre><div class="details"><button>Open preview &amp; source ↗</button><output></output></div>'
+  const find = (s) => row.querySelector(s)
+  const frame = specimen(r, true)
+  frame.onload = () => {
+    const doc = frame.contentDocument
+    const minimum = doc.querySelector("dialog") ? 230 : 138
+    const resize = () => {
+      frame.style.height = Math.max(minimum, doc.body.scrollHeight) + "px"
+    }
+    doc.body.style.minHeight = minimum + "px"
+    doc.body.style.paddingBlock = "18px"
+    doc.body.style.background = "transparent"
+    const observer = new frame.contentWindow.ResizeObserver(resize)
+    observer.observe(doc.body)
+    frame.contentWindow.addEventListener(
+      "pagehide",
+      () => observer.disconnect(),
+      { once: true },
+    )
+    resize()
+  }
+  find(".demo").append(frame)
+  find("code").textContent = r.source
+  const toggle = find(".inlineCode")
+  function view(code) {
+    find("pre").hidden = !code
+    find(".demo").hidden = code
+    toggle.textContent = code ? "Preview" : "Code"
+    toggle.setAttribute("aria-pressed", String(code))
+  }
+  toggle.onclick = () => view(find("pre").hidden)
+  find(".quickcopy").onclick = async () => {
+    await copy(find(".quickcopy"), find("code"), find("output"))
+    if (!find("pre").hidden) view(true)
+  }
+  find(".details button").onclick = () => show(r)
+  connectSave(find(".save"), r)
+  return row
+}
+function connectSave(save, r) {
+  save.setAttribute("aria-pressed", String(saved.has(r.id)))
+  save.onclick = () => {
+    saved.has(r.id) ? saved.delete(r.id) : saved.add(r.id)
+    persist("saved", [...saved])
+    if (current().id === "saved" && !$("query").value.trim()) {
+      draw()
+      $("heading").focus()
+    } else {
+      save.setAttribute("aria-pressed", String(saved.has(r.id)))
+      updateCounts()
+    }
   }
 }
 function card(r) {
@@ -352,7 +651,7 @@ function card(r) {
     '"></button></div><div class="meta"><button>' +
     r.title +
     "<small>" +
-    r.topic.title +
+    (current().items && !$("query").value.trim() ? r.intent : r.topic.title) +
     " &nbsp;·&nbsp; " +
     (r.engine || r.tech) +
     '</small></button><button class="icon" aria-label="Code for ' +
@@ -370,23 +669,25 @@ function card(r) {
   let [cover, open, code, save] = a.querySelectorAll("button")
   cover.onclick = open.onclick = () => show(r)
   code.onclick = () => show(r, true)
-  save.onclick = () => {
-    saved.has(r.id) ? saved.delete(r.id) : saved.add(r.id)
-    persist("saved", [...saved])
-    if (current().id === "saved") {
-      draw()
-      $("heading").focus()
-    } else {
-      save.setAttribute("aria-pressed", String(saved.has(r.id)))
-      updateCounts()
-    }
-  }
+  connectSave(save, r)
   return a
 }
+preference.addEventListener("change", () => {
+  if (document.documentElement.classList.contains("cinema")) draw()
+})
 $("theme").onclick = () => {
-  dark = !dark
-  persist("theme", dark ? "dark" : "light")
-  draw()
+  if (document.documentElement.classList.contains("cinema")) {
+    motionDark = !motionDark
+    persist("motion-theme", motionDark ? "dark" : "light")
+  } else {
+    dark = !dark
+    persist("theme", dark ? "dark" : "light")
+  }
+  document.documentElement.classList.toggle("dark")
+  $("theme").setAttribute(
+    "aria-pressed",
+    String(document.documentElement.classList.contains("dark")),
+  )
 }
 $("close").onclick = () => $("modal").close()
 $("modal").onclose = () => {
@@ -415,6 +716,7 @@ function show(r, focusCode = false) {
   $("width").onchange = () => ($("preview").style.width = $("width").value)
   $("mode").onchange = $("replay").onclick = () =>
     ($("preview").srcdoc = preview(r, $("mode").value === "Static"))
+  if (reduced && r.category === "Motion") $("mode").value = "Static"
   $("replay").click()
   const lib = r.category === "Motion" ? "motion" : "elements"
   let revision = 0
@@ -498,7 +800,7 @@ function show(r, focusCode = false) {
 $("guide").onclick = () => {
   $("modal-title").textContent = "Using the library"
   $("detail").innerHTML =
-    `<p>Browse the overview for highlights or select All examples for every item. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
+    `<p>Choose a collection on the directory or select All examples for the full grid. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
  <h3>From preview to project</h3><ol><li>Choose HTML/CSS or JavaScript. Copy the full document and open it locally. Examples with a named engine use a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Use the disclosure or bookmark for React and Vue. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
  <h3>Install, update and contribute</h3>${["elements", "motion", "bindings", "laravel", "catalog"].map((x) => '<p><a href="' + git + x + '">' + x + " ↗</a></p>").join("")}`
   $("modal").showModal()
