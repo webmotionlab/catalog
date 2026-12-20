@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+The site theme now follows you into previews, including homepage tiles, live galleries, motion, and the playground. Switching themes preserves live input and playback position. Expanded previews support local palette overrides.
+
 Added Application UI with 16 examples each for Navigation, Ecommerce, Authentication and Dashboards. All 264 previous examples keep their original links.
 
 Added 192 examples and organized all 264 into 53 groups. Each category opens with highlights. Collection filters, grouped jump menus, multiword search and deferred grid previews make larger collections easier to browse.

@@ -87,7 +87,12 @@ try {
     "password",
   )
   await page.click("#tabs button:text-is('States')")
+  const paint = (locator) =>
+    locator.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const fieldState = page.locator(".specimen input").first()
+  const dayField = await paint(fieldState)
   await page.click("#theme")
+  assert.notEqual(await paint(fieldState), dayField)
   assert.equal(
     await page
       .locator(".specimen label")
@@ -128,6 +133,11 @@ try {
       },
     }),
   )
+  await blocked.addInitScript(() => {
+    const original = CSS.supports.bind(CSS)
+    CSS.supports = (...args) =>
+      !args.join(" ").includes("light-dark(") && original(...args)
+  })
   await blocked.goto(server.resolvedUrls.local[0] + "#all")
   await blocked.click("#theme")
   await blocked.locator(".meta button:last-child").first().click()
@@ -137,6 +147,19 @@ try {
       .first()
       .getAttribute("aria-pressed"),
     "true",
+  )
+  await blocked.click("#cats [href='#inputs']")
+  const originalStyles = await blocked
+    .frameLocator("[data-id=email] iframe")
+    .locator("style")
+    .textContent()
+  assert.doesNotMatch(originalStyles, /data-night|light-dark\(/)
+  await blocked.click("#cats [href='#buttons']")
+  await blocked.click("#tabs button:text-is('Playground')")
+  await blocked.click('[data-preset="Soft"]')
+  assert.doesNotMatch(
+    await blocked.locator(".sample style").textContent(),
+    /light-dark\(/,
   )
   await blocked.close()
   const expectItems = async (ids) => {
@@ -261,10 +284,141 @@ try {
     return violations.length
   }
   let issues = await axe()
+  const tileField = page.locator(".thumb-inputs span")
+  const tileDemo = page
+    .frameLocator(".thumb-authentication iframe")
+    .locator("main")
+  const tileDay = await paint(tileField)
+  const demoDay = await paint(tileDemo)
   await page.click("#theme")
+  assert.notEqual(await paint(tileField), tileDay)
+  assert.notEqual(await paint(tileDemo), demoDay)
+  const bars = page.frameLocator(".thumb-dashboards iframe").locator(".bars i")
+  assert.equal(await paint(bars.first()), "rgb(166, 200, 255)")
   await page.screenshot({ path: "evidence/dark.png", animations: "disabled" })
   issues += await axe()
+  await page.reload()
+  await checkDirectory()
+  assert.notEqual(await paint(tileDemo), demoDay)
+  await page.click(".tile[href='#inputs']")
+  const email = page.frameLocator("[data-id=email] iframe").locator("input")
+  const nightField = await paint(email)
+  await email.fill("demo@example.com")
   await page.click("#theme")
+  assert.notEqual(await paint(email), nightField)
+  assert.equal(await email.inputValue(), "demo@example.com")
+  await page.click("#theme")
+  await page.click("[data-id=email] .open")
+  const expanded = page.frameLocator("#preview").locator("input")
+  assert.equal(await paint(expanded), nightField)
+  await page.selectOption("#palette", "light")
+  assert.notEqual(await paint(expanded), nightField)
+  const reloadFrame = async (selector, action) => {
+    await page.locator(selector).evaluate((el) => {
+      el.dataset.reloaded = "false"
+      el.addEventListener("load", () => (el.dataset.reloaded = "true"), {
+        once: true,
+      })
+    })
+    await action()
+    await page.waitForSelector(selector + '[data-reloaded="true"]')
+  }
+  await reloadFrame("#preview", () => page.selectOption("#mode", "Static"))
+  assert.notEqual(await paint(expanded), nightField)
+  await page.selectOption("#palette", "")
+  assert.equal(await paint(expanded), nightField)
+  assert.equal(
+    await page.textContent("#source"),
+    records.find((r) => r.id === "email").source,
+  )
+  await page.click("#close")
+  await page.click("#tabs button:text-is('Grid')")
+  assert.equal(await paint(email), nightField)
+  await page.click("#tabs button:text-is('Playground')")
+  assert.equal(await page.locator(".canvas.night").count(), 1)
+  await page.click("#cats [href='#actions']")
+  const reading = page.frameLocator("[data-id=preview-theme] iframe")
+  const passage = reading.locator("section")
+  const toggleReading = reading.getByRole("button", { name: "Night reading" })
+  assert.equal(await paint(passage), "rgb(255, 255, 255)")
+  await toggleReading.click()
+  assert.equal(await paint(passage), "rgb(25, 32, 52)")
+  await toggleReading.click()
+  assert.equal(await paint(passage), "rgb(255, 255, 255)")
+  await page.click("#cats [href='#buttons']")
+  const pin = page.frameLocator("[data-id=pin-action] iframe").locator("button")
+  await pin.click()
+  for (let i = 0; i < 2; i++) {
+    assert.equal(
+      await pin.evaluate(
+        (el) => getComputedStyle(el, "::after").backgroundColor,
+      ),
+      "rgb(255, 255, 255)",
+    )
+    await page.click("#theme")
+  }
+  const grouped = page.frameLocator("[data-id=grouped] iframe")
+  for (const expected of ["rgb(201, 202, 255)", "rgb(20, 17, 45)"]) {
+    await grouped.locator("input:checked").press("ArrowRight")
+    assert.equal(
+      await grouped
+        .locator("input:focus-visible+span")
+        .evaluate((el) => getComputedStyle(el).outlineColor),
+      expected,
+    )
+    await page.click("#theme")
+  }
+  await page.click("#cats [href='#reveals']")
+  const word = page
+    .frameLocator("[data-id=outline-text] iframe")
+    .locator("main div")
+  for (const expected of ["rgb(219, 228, 255)", "rgb(22, 35, 55)"]) {
+    await page
+      .locator("[data-id=outline-text] .transport input:enabled")
+      .evaluate((el) => {
+        el.value = 0
+        el.dispatchEvent(new Event("input"))
+      })
+    assert.equal(
+      await word.evaluate((el) => getComputedStyle(el).webkitTextStrokeColor),
+      expected,
+    )
+    await page.click("#theme")
+  }
+  await page.click("#cats [href='#dashboards']")
+  const budget = page.frameLocator("[data-id=spend-plan] iframe")
+  for (let i = 0; i < 2; i++) {
+    assert.equal(await paint(budget.locator("main div")), "rgb(232, 188, 120)")
+    assert.equal(await paint(budget.locator("main i")), "rgb(35, 72, 134)")
+    await page.click("#theme")
+  }
+  await page.click("#cats [href='#surfaces']")
+  const ticket = page
+    .frameLocator("[data-id=ticket-cut] iframe")
+    .locator("main")
+  assert.equal(await paint(ticket), "rgb(255, 191, 98)")
+  await page.click("#cats [href='#data']")
+  for (const [view, scope] of [
+    ["States", ".specimen"],
+    ["Playground", ".sample"],
+  ]) {
+    await page.click("#tabs button:text-is('" + view + "')")
+    await page.selectOption("#grid [name=color]", { label: "Ink" })
+    const meter = page.locator(scope + " progress").first()
+    assert.equal(await paint(meter), "rgb(230, 229, 240)")
+    assert.equal(
+      await meter.evaluate(
+        (el) => getComputedStyle(el.parentElement).backgroundColor,
+      ),
+      "rgb(37, 38, 51)",
+    )
+  }
+  await page.click("#theme")
+  assert.equal(await page.locator(".canvas.night").count(), 0)
+  await page.click("a.brand")
+  await checkDirectory()
+  assert.equal(await paint(tileDemo), demoDay)
+  assert.equal(await paint(tileField), tileDay)
   await page.click("#guide")
   await page.keyboard.press("Escape")
   await page.waitForSelector("#modal", { state: "hidden" })
@@ -423,7 +577,16 @@ try {
     .evaluate((el) => getComputedStyle(el).clipPath)
   const inset = Number(clip.match(/([\d.]+)%/)?.[1])
   assert(inset > 0 && inset < 100, "Expected a partial wipe, got " + clip)
-  await page.click("#options .outline")
+  const orbitBody = page.frameLocator("[data-id=orbit] iframe").locator("body")
+  const original = await paint(orbitBody)
+  await page.click("#theme")
+  assert.notEqual(await paint(orbitBody), original)
+  assert.equal(await page.inputValue("[data-id=orbit] .transport input"), "50")
+  await reloadFrame("[data-id=orbit] iframe", () =>
+    page.click("#options .outline"),
+  )
+  assert.notEqual(await paint(orbitBody), original)
+  await page.click("#theme")
   await page.click("#options button:text-is('CSS')")
   assert.equal(
     await page.locator(".transport").count(),

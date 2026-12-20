@@ -1,3 +1,4 @@
+import { previewCss, siteTheme, supportsPreviewTheme } from "./preview-theme.js"
 const colors = {
   Violet: "#5734d9",
   Blue: "#1859c6",
@@ -147,7 +148,21 @@ function specimen(id, config, state = "") {
       css += target + selector + "{" + rule + "}"
     }
   }
-  return { markup, css: css.replaceAll("}", "}\n") }
+  let preview = css
+  if (supportsPreviewTheme()) {
+    preview = previewCss(css).replace(
+      tint,
+      "light-dark(" + tint + ", color-mix(in srgb, " + ink + " 24%, #181925))",
+    )
+    // The sample focus ring sits on the canvas, independent of the chosen ink.
+    preview = preview.replace(
+      "outline:3px solid " + ink,
+      "outline:3px solid light-dark(" + ink + ", #c9caff)",
+    )
+    // Keep an Ink fill distinguishable from the track for every preset.
+    if (data) preview += ".wm-meter progress{color-scheme:only light}"
+  }
+  return { markup, preview, css: css.replaceAll("}", "}\n") }
 }
 function snippet({ markup, css }, format) {
   if (format === "Vue")
@@ -173,7 +188,7 @@ function snippet({ markup, css }, format) {
 function defaults(id) {
   return {
     format: "HTML",
-    night: false,
+    night: siteTheme() === "dark",
     size: "M",
     color: colors.Violet,
     radius: 8,
@@ -239,7 +254,11 @@ export function matrix(root, id) {
         states[i],
       )
       cell.attachShadow({ mode: "open" }).innerHTML =
-        "<style>" + part.css + "</style><div inert>" + part.markup + "</div>"
+        "<style>" +
+        part.preview +
+        "</style><div inert>" +
+        part.markup +
+        "</div>"
     })
   }
   root.querySelectorAll("select").forEach(
@@ -253,6 +272,14 @@ export function matrix(root, id) {
 }
 // Keep edits in memory for this page session, including while searching.
 const drafts = new Map()
+export function syncPlaygrounds() {
+  const night = siteTheme() === "dark"
+  for (const draft of drafts.values()) draft.night = night
+  document.querySelector(".canvas")?.classList.toggle("night", night)
+  document
+    .querySelector(".workbar button")
+    ?.setAttribute("aria-pressed", String(night))
+}
 export function playground(root, id, copy) {
   if (!drafts.has(id)) drafts.set(id, defaults(id))
   const config = drafts.get(id)
@@ -278,7 +305,7 @@ export function playground(root, id, copy) {
     status = find("output")
   function render() {
     const part = specimen(id, config)
-    shadow.innerHTML = "<style>" + part.css + "</style>" + part.markup
+    shadow.innerHTML = "<style>" + part.preview + "</style>" + part.markup
     root
       .querySelectorAll("[data-preset]")
       .forEach((b) =>

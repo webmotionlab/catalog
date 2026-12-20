@@ -79,7 +79,33 @@
   color: #202031;
   font-size: clamp(9px, 0.8vw, 13px);
   pointer-events: none;
-  color-scheme: light;
+}
+.dark .thumb {
+  background:
+    radial-gradient(#393b4e 0.8px, transparent 1px) 50% 50%/12px 12px,
+    #181924;
+  color: var(--fg);
+  --paper: #282a39;
+  --edge: #414352;
+}
+.dark .thumb-workspaces section {
+  background: #282a3e;
+}
+.dark .thumb-workspaces section + section {
+  background: #173830;
+}
+.dark .thumb-inputs span,
+.dark .thumb-actions p {
+  color: var(--dim);
+}
+.dark .thumb-footers {
+  background: #191927;
+}
+.scene {
+  background: var(--scene);
+}
+.dark .scene {
+  background: var(--panel);
 }
 .tile:hover .thumb {
   border-color: var(--purple);
@@ -97,8 +123,8 @@
 .thumb section,
 .thumb span,
 .thumb b {
-  background: white;
-  border: 1px solid #dedef0;
+  background: var(--paper, white);
+  border: 1px solid var(--edge, #dedef0);
   padding: 0.65em 0.92em;
   border-radius: 6px;
   font-weight: 550;
@@ -375,8 +401,7 @@
   display: grid;
   place-items: center;
   grid-template-columns: minmax(0, 1fr);
-  color-scheme: light;
-  background: #fff;
+  background: var(--panel);
   overflow: auto;
 }
 .demo.inset {
@@ -389,7 +414,7 @@
 }
 .demo iframe {
   max-width: 100%;
-  background: #fff;
+  background: var(--panel);
   min-height: 152px;
 }
 .applications .demo iframe,
@@ -533,8 +558,7 @@
 }
 .specimen {
   min-width: 120px;
-  color-scheme: light;
-  color: #20212d;
+  color: var(--fg);
 }
 [data-topic="inputs"] .specimen {
   min-width: 168px;
@@ -605,6 +629,7 @@ input[type="range"] {
   color-scheme: light;
 }
 .canvas.night {
+  color-scheme: dark;
   background-color: #191926;
   background-image: radial-gradient(#343440 0.8px, transparent 1px);
   color: white;

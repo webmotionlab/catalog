@@ -1,3 +1,5 @@
+import { themedDocument, watchFrame } from "./preview-theme.js"
+
 // Trusted package documents only. Each demo owns its iframe lifecycle.
 export function preview(r, still = false) {
   let html = still ? r.still : r.source
@@ -6,11 +8,12 @@ export function preview(r, still = false) {
       'from "' + r.engine + '"',
       'from "/engines/' + r.engine + '.js"',
     )
-  return html
+  return themedDocument(html, r.id)
 }
 
 export function specimen(r, live = false) {
   const frame = document.createElement("iframe")
+  watchFrame(frame)
   frame.title = r.title
   if (!live) {
     frame.inert = true

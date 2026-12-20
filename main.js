@@ -1,4 +1,5 @@
-import { matrix, playground } from "./designer.js"
+import { matrix, playground, syncPlaygrounds } from "./designer.js"
+import { siteTheme, syncFrame, watchFrame } from "./preview-theme.js"
 import { tile, specimen, copy, preview, motionPlayer } from "./previews.js"
 import { indexLibrary, sections } from "./sections.js"
 import { records, variants } from "./library.json"
@@ -68,8 +69,8 @@ const saved = new Set(
     ? previous.filter((id) => records.some((r) => r.id === id))
     : [],
 )
-let dark = readPreference("theme") === "dark"
-let motionDark = readPreference("motion-theme") !== "light"
+let theme = readPreference("theme")
+const motionDefault = readPreference("motion-theme") !== "light"
 document.addEventListener("click", (event) => {
   const link = event.target.closest('a[href^="#"]')
   if (
@@ -476,7 +477,7 @@ function draw() {
     !query &&
     parent?.id === "components" &&
     ["States", "Playground"].includes(tab)
-  const appearance = motion ? motionDark : dark
+  const appearance = theme ? theme === "dark" : motion && motionDefault
   document.documentElement.classList.toggle("dark", appearance)
   Array.from($("phone").children).forEach((el, i) => {
     if (i === (query ? 1 : dest.id === "saved" ? 2 : 0))
@@ -953,7 +954,7 @@ function card(r, motion) {
   a.dataset.topic = r.topic.id
   if (r.section.id === "applications") a.classList.add("application")
   a.innerHTML =
-    '<div class="scene" style="background:' +
+    '<div class="scene" style="--scene:' +
     r.color +
     '"><button class="cover" tabindex="-1" aria-label="Preview ' +
     r.title +
@@ -990,18 +991,12 @@ preference.addEventListener("change", () => {
   if (document.documentElement.classList.contains("cinema")) draw()
 })
 $("theme").onclick = () => {
-  if (document.documentElement.classList.contains("cinema")) {
-    motionDark = !motionDark
-    persist("motion-theme", motionDark ? "dark" : "light")
-  } else {
-    dark = !dark
-    persist("theme", dark ? "dark" : "light")
-  }
-  document.documentElement.classList.toggle("dark")
-  $("theme").setAttribute(
-    "aria-pressed",
-    String(document.documentElement.classList.contains("dark")),
-  )
+  theme = siteTheme() === "dark" ? "light" : "dark"
+  persist("theme", theme)
+  document.documentElement.classList.toggle("dark", theme === "dark")
+  $("theme").setAttribute("aria-pressed", String(theme === "dark"))
+  document.querySelectorAll("iframe").forEach(syncFrame)
+  syncPlaygrounds()
 }
 $("close").onclick = () => $("modal").close()
 $("modal").onclose = () => {
@@ -1014,7 +1009,7 @@ function show(r, focusCode = false, inlineFormat) {
   const options = [r.tech, ...r.formats, "TypeScript"]
   $("detail").innerHTML = `<p>${r.description}</p>
  <div class="tools"><label>Preview width<select id="width"><option value="100%">Fluid</option><option value="320px">320 px</option><option value="600px">600 px</option></select></label>
- <label>Palette<select id="palette"><option>Original</option><option>Inverted</option></select></label>
+ <label>Palette<select id="palette"><option value="">Site theme</option><option value="light">Light (original)</option><option value="dark">Dark</option><option value="inverted">Inverted</option></select></label>
  <label>Presentation<select id="mode"><option>Live</option><option>Static</option></select></label>
  <button class="outline" id="replay">Restart</button></div>
  <div class="stage"><iframe id="preview" title="${r.title} interactive preview"></iframe></div>
@@ -1023,10 +1018,15 @@ function show(r, focusCode = false, inlineFormat) {
  <button class="primary" id="copy">Copy code</button></div>
  <p id="note"></p><pre tabindex="0"><code id="source"></code></pre><output id="feedback"></output>
  <p>Original example · MIT · v0.1.0 · <a id="origin" target="_blank" rel="noopener">Source &amp; installation ↗</a></p>`
-  $("palette").onchange = () =>
-    ($("preview").style.filter = $("palette").selectedIndex
-      ? "invert(1) hue-rotate(180deg)"
-      : "none")
+  const frame = $("preview")
+  watchFrame(frame)
+  $("palette").onchange = () => {
+    const palette = $("palette").value
+    frame.dataset.scheme = palette === "inverted" ? "light" : palette
+    frame.style.filter =
+      palette === "inverted" ? "invert(1) hue-rotate(180deg)" : ""
+    syncFrame(frame)
+  }
   $("width").onchange = () => ($("preview").style.width = $("width").value)
   $("mode").onchange = $("replay").onclick = () =>
     ($("preview").srcdoc = preview(r, $("mode").value === "Static"))
