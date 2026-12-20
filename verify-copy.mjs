@@ -72,6 +72,12 @@ export async function verifyCopies(browser, records, variants) {
         code.includes("data-theme=dark") && code.includes("light-dark("),
         format,
       )
+      if (format === "Vue")
+        assert.equal(
+          code.match(/return \(\) =>\s+h\(/g)?.length,
+          2,
+          "Vue exports need a single root for v-show",
+        )
       if (format === "React" || format === "Vue") {
         transformSync(code, { loader: format === "React" ? "tsx" : "ts" })
         assert(
@@ -235,6 +241,21 @@ export async function verifyCopies(browser, records, variants) {
       assert.equal(ink, nightSurface)
       assert.notEqual(ink, nightInk)
       await page.locator("main").evaluate((el) => (el.dataset.theme = "light"))
+    }
+    for (const format of [undefined, "Full page"]) {
+      await mount(copy("agency", format))
+      for (const [mode, ink, title] of [
+        ["light", "rgb(25, 25, 27)", "rgb(25, 25, 27)"],
+        ["dark", "rgb(255, 255, 255)", "rgb(212, 255, 55)"],
+      ]) {
+        await html.evaluate((el, value) => (el.dataset.theme = value), mode)
+        assert.deepEqual(
+          await page
+            .locator("nav,h1,p,details")
+            .evaluateAll((els) => els.map((el) => getComputedStyle(el).color)),
+          [ink, title, ink, ink],
+        )
+      }
     }
     await mount(copy("email", "Full page"))
     assert.equal(await paint("input"), night)

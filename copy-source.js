@@ -92,7 +92,9 @@ function canvasColors({ id, color }) {
     if (id === "mono")
       rules +=
         "header{color:inherit}p{color:light-dark(#191820,white)}details{background:light-dark(#faf9f6,#191820)}"
-    if (id === "agency") rules += "h1{color:inherit}header::after{opacity:.5}"
+    if (id === "agency")
+      rules +=
+        "header{color:light-dark(#19191b,white)}h1{color:light-dark(#19191b,#d4ff37)}header::after{border-color:currentColor;background:repeating-radial-gradient(ellipse at bottom right, transparent 0 4vw,currentColor 4.1vw 4.2vw);opacity:.2}"
     return "@supports (color:light-dark(white,black)){" + rules + "}"
   }
   // Light-emitting artwork needs a dark backdrop in both palettes.
@@ -335,31 +337,20 @@ function adapter(format, source) {
       .replaceAll("\n  )\n}", "\n  </>)\n}")
       .replace("<details ", '<details data-wml-control="" ')
       .replace("<motion.button", '<motion.button data-wml-control=""')
-  // Style the actual root without adding a DOM wrapper or swallowing Vue attrs.
+  // Keep the Vue root intact for fallthrough attributes, directives and refs.
   return source
+    .replace("export const Disclosure", theme + "\nexport const Disclosure")
     .replace(
-      "defineComponent, h,",
-      "defineComponent, h, cloneVNode, type VNode,",
+      "onToggle: (event",
+      '"data-wml-control": "",\n          onToggle: (event',
+    )
+    .replace("slots.default?.()]", 'slots.default?.(), h("style", theme)]')
+    .replace(
+      'type: "button",',
+      '"data-wml-control": "",\n          type: "button",',
     )
     .replace(
-      "export const Disclosure",
-      theme +
-        `
-function themed(attrs: Record<string, unknown>, render: () => VNode) {
-  return () => [
-    h("style", theme),
-    cloneVNode(render(), { ...attrs, "data-wml-control": "" }),
-  ]
-}
-
-export const Disclosure`,
+      '" " + props.label,',
+      '" " + props.label,\n            h("style", theme),',
     )
-    .replaceAll("  setup(", "  inheritAttrs: false,\n  setup(")
-    .replace("slots, emit", "slots, emit, attrs")
-    .replace("setup(props)", "setup(props, { attrs })")
-    .replaceAll(
-      "return () =>\n      h(",
-      "return themed(attrs, () =>\n      h(",
-    )
-    .replaceAll("\n      )\n  },", "\n      ))\n  },")
 }
