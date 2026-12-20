@@ -72,19 +72,29 @@ export async function verifyCopies(browser, records, variants) {
         code.includes("data-theme=dark") && code.includes("light-dark("),
         format,
       )
-      if (format === "Vue")
+      // A stylesheet selector alone does not attach a theme to a control.
+      if (format === "Blade")
+        assert.match(code, /<details\s+data-wml-control\b/)
+      if (format === "Livewire")
+        assert.match(code, /<form\s+data-wml-control\b/)
+      if (format === "React") {
+        assert.match(code, /<details\s+data-wml-control=/)
+        assert.match(code, /<motion\.button\s+data-wml-control=/)
+        assert.equal(code.match(/<style>\{theme\}<\/style>/g)?.length, 2)
+      }
+      if (format === "Vue") {
+        assert.match(code, /h\(\s*"details",\s*\{\s*"data-wml-control":/)
+        assert.match(code, /h\(\s*motion\.button,\s*\{\s*"data-wml-control":/)
+        assert.equal(code.match(/h\("style", theme\)/g)?.length, 2)
         assert.equal(
           code.match(/return \(\) =>\s+h\(/g)?.length,
           2,
           "Vue exports need a single root for v-show",
         )
+      }
       if (format === "React" || format === "Vue") {
         transformSync(code, { loader: format === "React" ? "tsx" : "ts" })
-        assert(
-          code.includes("data-wml-control") &&
-            code.includes("SaveButton") &&
-            code.includes("Disclosure"),
-        )
+        assert(code.includes("SaveButton") && code.includes("Disclosure"))
       }
     }
     const missing = await page.evaluate(
