@@ -1020,6 +1020,11 @@ function show(r, focusCode = false, inlineFormat) {
  <p>Original example · MIT · v0.1.0 · <a id="origin" target="_blank" rel="noopener">Source &amp; installation ↗</a></p>`
   const frame = $("preview")
   watchFrame(frame)
+  if (!supportsPreviewTheme()) {
+    $("palette").querySelector('[value="dark"]').remove()
+    $("palette").querySelector('[value="light"]').remove()
+    $("palette").options[0].text = "Original"
+  }
   $("palette").onchange = () => {
     const palette = $("palette").value
     frame.dataset.scheme = palette === "inverted" ? "light" : palette

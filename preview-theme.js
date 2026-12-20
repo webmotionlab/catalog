@@ -117,7 +117,9 @@ function stylesFor(css, id) {
     art +
     "\n" +
     detail +
-    "\nhtml[data-night] ::placeholder{color:#afb3c5;opacity:1}"
+    "\nhtml[data-night] ::placeholder{color:#afb3c5;opacity:1}" +
+    // A selected button needs a persistent cue separate from keyboard focus.
+    '\nhtml[data-night] button:is([aria-pressed="true"],[aria-current]:not([aria-current="false"])){text-decoration:underline;box-shadow:inset 0 0 0 2px #c9caff}'
   )
 }
 

@@ -162,6 +162,17 @@ try {
       .evaluate((el) => getComputedStyle(el).color),
     "rgb(30, 28, 47)",
   )
+  await blocked.click("[data-id=email] .open")
+  assert.deepEqual(await blocked.locator("#palette option").allTextContents(), [
+    "Original",
+    "Inverted",
+  ])
+  await blocked.selectOption("#palette", "inverted")
+  assert.match(
+    await blocked.locator("#preview").evaluate((el) => el.style.filter),
+    /invert/,
+  )
+  await blocked.click("#close")
   await blocked.click("#cats [href='#buttons']")
   await blocked.click("#tabs button:text-is('Playground')")
   await blocked.click('[data-preset="Soft"]')
@@ -445,6 +456,25 @@ try {
       color,
     )
     await page.click("#theme")
+  }
+  for (const [section, id] of [
+    ["navigation", "rail-nav"],
+    ["authentication", "account-chooser"],
+  ]) {
+    await page.click("#cats [href='#" + section + "']")
+    const choices = page
+      .frameLocator("[data-id=" + id + "] iframe")
+      .locator("button")
+    await choices.first().click()
+    await choices.nth(1).click()
+    await choices.nth(1).blur()
+    const decoration = (el) => getComputedStyle(el).textDecorationLine
+    assert.equal(await choices.nth(1).evaluate(decoration), "underline")
+    assert.equal(await choices.first().evaluate(decoration), "none")
+    await page.click("#theme")
+    assert.equal(await choices.nth(1).evaluate(decoration), "none")
+    await page.click("#theme")
+    assert.equal(await choices.nth(1).evaluate(decoration), "underline")
   }
   await page.click("#cats [href='#surfaces']")
   const ticket = page
