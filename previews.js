@@ -55,7 +55,10 @@ export function tile(topic, record, count) {
   name.textContent = topic.title
   const number = document.createElement("small")
   number.textContent = count + " examples"
-  a.append(image, name, number)
+  const summary = document.createElement("span")
+  summary.className = "summary"
+  summary.textContent = Object.keys(topic.groups).join(" · ")
+  a.append(image, name, number, summary)
   return a
 }
 

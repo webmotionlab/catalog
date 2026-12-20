@@ -10,7 +10,9 @@ assert.equal(
   new Set(sections.flatMap((s) => [s.id, ...s.topics.map((t) => t.id)])).size,
   sections.length + sections.flatMap((s) => s.topics).length,
 )
-const server = await createServer({ server: { host: "127.0.0.1", port: 5192 } })
+const server = await createServer({
+  server: { host: "127.0.0.1", port: 5192 },
+})
 await server.listen()
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
@@ -43,6 +45,27 @@ try {
   await mkdir("evidence", { recursive: true })
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 920 })
+    for (const id of ["rental", "service-menu", "dispatch", "preferences"]) {
+      await page.fill(
+        "#query",
+        id === "preferences"
+          ? "notification settings"
+          : id.replaceAll("-", " "),
+      )
+      const frame = page.frameLocator('[data-id="' + id + '"] iframe')
+      await frame.locator("body > :first-child").waitFor({ state: "attached" })
+      assert(
+        await frame
+          .locator("body")
+          .evaluate(
+            (el) =>
+              el.scrollHeight <= el.ownerDocument.defaultView.innerHeight + 1,
+          ),
+        id + " thumbnail clipped at " + width,
+      )
+    }
+    await page.fill("#query", "")
+    await checkDirectory()
     await page.screenshot({
       path: "evidence/" + width + ".png",
       animations: "disabled",
@@ -249,11 +272,25 @@ try {
   await page.keyboard.press("/")
   assert.equal(await page.evaluate(() => document.activeElement.id), "guide")
   await page.keyboard.press("Control+k")
-  await page.keyboard.type("orbital")
+  await page.keyboard.type("orbital loader")
   assert.equal(await page.locator(".card").count(), 1)
   await page.fill("#query", "")
   for (const section of sections) {
     await page.click(".view[href='#" + section.id + "']")
+    await page.waitForFunction(
+      (id) => document.querySelector("#jump").value === id,
+      section.id,
+    )
+    await page.waitForSelector(".subheading")
+    assert.equal(
+      await page.locator(".subheading").count(),
+      section.topics.length,
+    )
+    assert.equal(
+      await page.locator(".card").count(),
+      section.topics.length * (section.id === "blocks" ? 2 : 3),
+    )
+    await page.click("#options button:text-is('All examples')")
     await expectItems(section.topics.flatMap((t) => t.items))
     for (const topic of section.topics) {
       await page.click("#cats" + " [href='#" + topic.id + "']")
@@ -261,6 +298,19 @@ try {
         (title) => document.querySelector("h1").textContent === title,
         topic.title,
       )
+      await expectItems(topic.items)
+      assert.equal(
+        await page.locator(".groupLabel").count(),
+        Object.keys(topic.groups).length,
+      )
+      const group = Object.keys(topic.groups)[1]
+      await page
+        .locator(".groupFilters button")
+        .filter({ hasText: group })
+        .first()
+        .click()
+      await expectItems(topic.groups[group])
+      await page.click(".groupFilters button:text-is('All')")
       await expectItems(topic.items)
     }
     await page.click("#trail [href='#library']")
@@ -277,7 +327,22 @@ try {
   assert.equal(await page.evaluate(() => scrollY), 0)
   await page.fill("#query", "")
   await page.click("#options button:text-is('Groups')")
-  await expectItems(["grouped", "split"])
+  const groupedButtons = [
+    "grouped",
+    "split",
+    "zoom-bar",
+    "format-bar",
+    "tag-row",
+  ]
+  await expectItems(groupedButtons)
+  for (const view of ["Grid", "Gallery"]) {
+    await page.click("#tabs button:text-is('" + view + "')")
+    await expectItems(groupedButtons)
+    assert.equal(
+      await page.textContent(".groupFilters [aria-pressed=true]"),
+      "Groups",
+    )
+  }
   await page.click('[data-id="split"] .inlineCode')
   await page.click('[data-id="split"] .quickcopy')
   await page.waitForSelector('[data-id="split"] output:not(:empty)')
@@ -416,6 +481,92 @@ try {
       await page.evaluate(() => navigator.clipboard.readText()),
       r.source,
     )
+    if (r.id === "seat-price") {
+      await frame.locator("input").press("ArrowRight")
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "7 seats · €56/month",
+      )
+    }
+    if (r.id === "undo") {
+      await frame.locator("button").click()
+      await frame.getByText("Proposal archived").waitFor()
+      await frame.locator("button").click()
+      await frame.getByText("Proposal · Inbox").waitFor()
+    }
+    if (r.id === "key-action") {
+      const field = frame.locator("output")
+      for (const [key, code] of [
+        ["j", "KeyJ"],
+        ["∆", "KeyJ"],
+        ["j", "KeyY"],
+      ]) {
+        await field.evaluate((el) => {
+          el.value = ""
+        })
+        await frame
+          .locator("button")
+          .dispatchEvent("keydown", { key, code, altKey: true, bubbles: true })
+        assert((await field.textContent()).length > 0)
+      }
+    }
+    if (r.id === "view-order") {
+      const field = frame.locator("select")
+      for (const [sort, name] of [
+        ["title", "Atlas.svg"],
+        ["size", "Studio.png"],
+        ["recent", "Notes.pdf"],
+      ]) {
+        await field.selectOption(sort)
+        assert(
+          (await frame.locator("li").first().textContent()).startsWith(name),
+        )
+      }
+    }
+    if (r.id === "rental") {
+      await frame.locator("select").selectOption("29")
+      const days = frame.locator("input")
+      await days.press("End")
+      assert.equal(await frame.locator("output").textContent(), "7 days · €203")
+      await days.press("Home")
+      assert.equal(await frame.locator("output").textContent(), "1 day · €29")
+    }
+    if (r.id === "leave-edit") {
+      const draft = frame.locator("input")
+      await draft.fill("New draft")
+      await frame.getByText("Leave editor").click()
+      await page.keyboard.press("Escape")
+      await frame.getByText("Kept edits").waitFor()
+      assert.equal(await draft.inputValue(), "New draft")
+      await frame.getByText("Leave editor").click()
+      await frame.getByText("Discard").click()
+      await frame.getByText("Original restored").waitFor()
+      assert.equal(await draft.inputValue(), "Field notes")
+    }
+    if (r.id === "invoice") {
+      const field = frame.locator("input")
+      const result = frame.locator("output")
+      for (const [amount, tax] of [
+        ["0.06", "0.02"],
+        ["0.10", "0.03"],
+        ["100.02", "25.01"],
+        ["0", "0.00"],
+      ]) {
+        await field.fill(amount)
+        assert.equal(await result.textContent(), "VAT (25%) · €" + tax)
+      }
+      for (const invalid of ["", "-1", "1.001", "1000001"]) {
+        await field.fill(invalid)
+        assert.match(await result.textContent(), /^Enter/)
+      }
+    }
+    if (r.id === "format-bar") {
+      await frame.locator("button").first().click()
+      assert.equal(
+        await frame.locator("button").first().getAttribute("aria-pressed"),
+        "true",
+      )
+    }
     if (r.id === "press") {
       const press = frame.locator("button")
       for (const mode of ["Static", "Live", "Reduced"]) {
@@ -448,7 +599,10 @@ try {
         }
         assert.notEqual(await press.getAttribute("aria-pressed"), initial)
         const box = await press.boundingBox()
-        await press.click({ position: { x: 1, y: box.height / 2 }, delay: 220 })
+        await press.click({
+          position: { x: 1, y: box.height / 2 },
+          delay: 220,
+        })
         assert.equal(await press.getAttribute("aria-pressed"), initial)
       }
       await page.emulateMedia({
@@ -472,6 +626,33 @@ try {
         await frame.locator("output").textContent(),
         "Brief moved to To do",
       )
+    }
+    if (r.id === "format-bar") {
+      await frame.getByRole("button", { name: "Italic" }).press("Space")
+      assert.equal(
+        await frame
+          .getByText("Field notes")
+          .evaluate((el) => getComputedStyle(el).fontStyle),
+        "italic",
+      )
+    }
+    if (r.id === "seat-price") {
+      await frame.locator("input").press("Home")
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "1 seat · €8/month",
+      )
+    }
+    if (r.id === "cart") {
+      await frame.locator("select").selectOption("3")
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "Subtotal · €72",
+      )
+    }
+    if (r.id === "milestones") {
+      await frame.getByLabel("Check mobile").check()
+      assert.equal(await frame.locator("progress").getAttribute("value"), "2")
     }
     if (r.id === "quantity") {
       await frame.getByRole("button", { name: "Add one" }).click()
@@ -525,7 +706,8 @@ try {
       await frame.locator("summary").press("Enter")
       assert(await frame.locator("details[open]").count())
     }
-    if (r.engine || r.id === "bounce") {
+    const gesture = r.category === "Motion" && r.tech === "JavaScript"
+    if (gesture) {
       await frame.locator("button").click()
       await page.waitForFunction(
         () =>
@@ -544,9 +726,15 @@ try {
         !document.querySelector("#preview").contentDocument.getAnimations()
           .length,
     )
-    if (r.engine || r.id === "bounce") {
+    if (gesture) {
       await frame.locator("button").click()
       await page.waitForTimeout(70)
+      assert.equal(
+        await frame
+          .locator("body")
+          .evaluate((el) => el.ownerDocument.getAnimations().length),
+        0,
+      )
       assert(
         await page.evaluate(
           () =>
@@ -558,8 +746,7 @@ try {
     }
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await page.selectOption("#mode", "Static")
-    if (r.engine || r.id === "bounce")
-      await frame.locator("button:disabled").waitFor()
+    if (gesture) await frame.locator("button:disabled").waitFor()
     await frame.locator("body").waitFor()
     await page.click("#close")
     await page.waitForSelector("#modal", { state: "hidden" })

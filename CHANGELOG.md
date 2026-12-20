@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added 192 examples and organized all 264 into 53 groups. Each category opens with highlights. Collection filters, grouped jump menus, multiword search and deferred grid previews make larger collections easier to browse.
+
 Added a persistent collection index and grouped category pages. Component and page-section galleries now support direct example links, inline source formats and responsive previews. Page sections retain a compact grid view.
 
 Expanded the directory to 16 collections and 72 examples. Added component galleries, state comparisons, a styling playground, engine filters, playback controls, grouped search and mobile navigation.

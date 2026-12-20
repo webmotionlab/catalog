@@ -165,8 +165,9 @@ function navigate() {
     anchor && sorted.find((r) => r.topic === dest && r.id === anchor)
   if (dest.id === "library" || (target && !matchesFilters(target)))
     clearFilters()
-  filter = kind = ""
+  engineFilter = filter = kind = ""
   tab = "Gallery"
+  showEvery = false
   $("query").value = ""
   $("filters").hidden = true
   if ($("modal").open) $("modal").close()
@@ -302,7 +303,7 @@ function clearFilters() {
     .forEach((i) => (i.selectedIndex = 0))
 }
 function reset(all = false) {
-  filter = kind = ""
+  engineFilter = filter = kind = ""
   clearFilters()
   if (all) location.hash = "all"
   $("query").value = ""
@@ -337,6 +338,7 @@ document.onkeydown = (e) => {
   }
 }
 let tab = "Gallery",
+  engineFilter = "",
   filter = "",
   kind = "",
   reduced = false
@@ -364,24 +366,38 @@ const descriptions = {
 let trackSection
 window.addEventListener("scroll", () => trackSection?.(), { passive: true })
 window.addEventListener("resize", () => trackSection?.())
-const groups = {
-  buttons: {
-    Basic: ["primary", "secondary", "danger"],
-    "With icons": ["icons"],
-    Groups: ["grouped", "split"],
-    Animated: ["press", "busy"],
-  },
-  inputs: {
-    "Text fields": ["email", "prefix", "validation", "password"],
-    Choices: ["rating", "tabs"],
-    Counters: ["count", "quantity"],
-  },
-  heroes: {
-    Centered: ["album", "mono"],
-    Split: ["ridge", "vinyl", "summit"],
-    Editorial: ["hero", "agency"],
-  },
+// Category pages open with a small, deliberately varied selection per collection.
+const picks = {
+  buttons: ["primary", "format-bar", "follow"],
+  inputs: ["prefix", "plan-choice", "budget-range"],
+  actions: ["review", "export-format", "preview-theme"],
+  data: ["chart", "donut", "tree"],
+  heroes: ["ridge", "conference"],
+  marketing: ["seat-price", "pass"],
+  workspaces: ["asset-list", "ship"],
+  footers: ["portfolio-footer", "support-footer"],
+  loading: ["orbit", "ring-fill", "complete"],
+  reveals: ["tracking", "underline", "trace"],
+  gestures: ["send-fly", "bell-ring", "bounce"],
+  transitions: ["wipe", "slide-over", "iris-open"],
+  lighting: ["portal", "neon", "broadcast"],
+  surfaces: ["stamp", "tape", "brushed"],
+  media: ["cassette", "polaroid", "equalizer"],
+  patterns: ["blueprint", "facets", "mist"],
 }
+let showEvery = false
+const previewWindow = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      const scene = entry.target
+      if (!scene.isConnected) continue
+      if (!entry.isIntersecting) scene.querySelector("iframe")?.remove()
+      else if (!scene.querySelector("iframe"))
+        scene.prepend(specimen(scene.recipe))
+    }
+  },
+  { rootMargin: "550px 0px" },
+)
 function choices(root, options, active, select) {
   const row = document.createElement("div")
   row.className = "choices"
@@ -404,9 +420,8 @@ function choices(root, options, active, select) {
 function bar(dest, parent) {
   const root = $("tabs")
   if (parent?.id === "components") {
-    choices(root, ["Gallery", "States", "Playground"], tab, (v) => {
+    choices(root, ["Gallery", "Grid", "States", "Playground"], tab, (v) => {
       tab = v
-      filter = ""
     })
   }
   if (parent?.id === "blocks") {
@@ -432,6 +447,7 @@ function bar(dest, parent) {
 }
 function draw() {
   trackSection = undefined
+  previewWindow.disconnect()
   const dest = current()
   const parent = sections.find((s) => s.topics.includes(dest))
   const query = $("query").value.trim().toLowerCase()
@@ -441,7 +457,10 @@ function draw() {
   const family = parent || dest
   const motion = family.id === "motion" && !query
   const still = reduced || preference.matches
-  const designing = !query && parent?.id === "components" && tab !== "Gallery"
+  const designing =
+    !query &&
+    parent?.id === "components" &&
+    ["States", "Playground"].includes(tab)
   const appearance = motion ? motionDark : dark
   document.documentElement.classList.toggle("dark", appearance)
   Array.from($("phone").children).forEach((el, i) => {
@@ -496,23 +515,25 @@ function draw() {
     return
   }
   const facets = sorted.filter(matchesFilters)
-  let results = facets.filter((r) =>
-    globalSearch
-      ? [
-          r.title,
-          r.description,
-          r.category,
-          r.section.title,
-          r.topic.title,
-          r.intent,
-          r.engine,
-          ...specs(r).Technology,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(query)
-      : matches(r, dest),
-  )
+  const words = query.split(/\s+/)
+  let results = facets.filter((r) => {
+    if (!globalSearch) return matches(r, dest)
+    const haystack = [
+      r.title,
+      r.description,
+      r.category,
+      r.section.title,
+      r.topic.title,
+      r.intent,
+      r.group,
+      r.id.replaceAll("-", " "),
+      r.engine,
+      ...specs(r).Technology,
+    ]
+      .join(" ")
+      .toLowerCase()
+    return words.every((word) => haystack.includes(word))
+  })
   if (query) {
     choices(
       tabs,
@@ -543,30 +564,48 @@ function draw() {
     if (results.length)
       root.insertAdjacentHTML("beforeend", "<h2>Examples</h2>")
   }
-  if (!query && groups[dest.id]) {
-    const choicesById = groups[dest.id]
+  const engine = (r) =>
+    r.engine || (r.tech === "JavaScript" ? "Web Animations" : "CSS")
+  if (motion && engineFilter)
+    results = results.filter((r) => engine(r) === engineFilter)
+  const curated = !query && dest.category && !engineFilter && !active
+  if (curated)
+    choices(
+      options,
+      ["Highlights", "All examples"],
+      showEvery ? "All examples" : "Highlights",
+      (value) => (showEvery = value === "All examples"),
+    )
+  if (!query && dest.groups) {
+    const choicesById = dest.groups
     choices(
       options,
       ["All", ...Object.keys(choicesById)],
       filter || "All",
       (v) => (filter = v === "All" ? "" : v),
     )
-    if (filter)
-      results = results.filter((r) => choicesById[filter].includes(r.id))
+    const groupRow = options.lastChild
+    groupRow.classList.add("groupFilters")
+    for (const button of groupRow.children) {
+      const name = button.textContent
+      const count = results.filter(
+        (r) => name === "All" || r.group === name,
+      ).length
+      button.dataset.count = count
+      button.setAttribute("aria-label", name + " (" + count + ")")
+    }
+    if (filter) results = results.filter((r) => r.group === filter)
   }
   if (motion) {
-    const engine = (r) =>
-      r.engine || (r.tech === "JavaScript" ? "Web Animations" : "CSS")
     choices(
       options,
       [
         "All engines",
         ...new Set(sorted.filter((r) => matches(r, dest)).map(engine)),
       ],
-      filter || "All engines",
-      (v) => (filter = v === "All engines" ? "" : v),
+      engineFilter || "All engines",
+      (v) => (engineFilter = v === "All engines" ? "" : v),
     )
-    if (filter) results = results.filter((r) => engine(r) === filter)
     const label = document.createElement("label")
     label.innerHTML = '<input type="checkbox"> Reduced motion'
     const box = label.firstChild
@@ -585,7 +624,14 @@ function draw() {
       root.querySelectorAll(".transport button").forEach((b) => b.click())
     options.append(label, replay)
   }
-  $("count").textContent = results.length
+  const total = results.length
+  if (curated && !showEvery) {
+    results = dest.topics.flatMap((t) =>
+      picks[t.id].map((id) => sorted.find((r) => r.id === id && r.topic === t)),
+    )
+  }
+  $("count").textContent =
+    results.length === total ? total : `${results.length} of ${total}`
   if (directory) {
     for (const section of sections) {
       const shelf = document.createElement("section")
@@ -601,7 +647,9 @@ function draw() {
         section.id +
         '">View all →</a></h2><div class="tiles"></div>'
       for (const topic of section.topics) {
-        const first = sorted.find((r) => r.topic === topic)
+        const first = sorted.find(
+          (r) => r.id === (picks[topic.id]?.[0] || topic.items[0]),
+        )
         shelf.lastChild.append(tile(topic, first, topic.items.length))
       }
       root.append(shelf)
@@ -642,8 +690,18 @@ function draw() {
       if (location.hash !== hash) history.pushState(null, "", hash)
       followExample()
     }
+    let lastGroup, groupOptions
     results.forEach((r) => {
-      picker.add(new Option(r.title, r.id))
+      if (lastGroup !== r.group) {
+        lastGroup = r.group
+        groupOptions = document.createElement("optgroup")
+        groupOptions.label = lastGroup
+        picker.append(groupOptions)
+        const caption = document.createElement("small")
+        caption.textContent = lastGroup
+        index.append(caption)
+      }
+      groupOptions.append(new Option(r.title, r.id))
       const button = document.createElement("button")
       button.textContent = r.title
       button.dataset.target = r.id
@@ -652,19 +710,43 @@ function draw() {
     })
     cards.append(index)
   }
-  let lastTopic
+  const list = live ? document.createElement("div") : cards
+  if (live) {
+    list.className = "examples"
+    cards.append(list)
+  }
+  let lastTopic, previousGroup
   for (const r of results) {
-    if (!query && dest.category && r.topic !== lastTopic) {
+    if (
+      !query &&
+      (dest.category || dest.id === "all" || dest.id === "saved") &&
+      r.topic !== lastTopic
+    ) {
       lastTopic = r.topic
       const title = document.createElement("h2")
       title.className = "subheading"
       title.innerHTML =
-        '<a href="#' + r.topic.id + '">' + r.topic.title + " <span>→</span></a>"
+        '<a href="#' +
+        r.topic.id +
+        '">' +
+        r.topic.title +
+        " <span>" +
+        (curated && !showEvery
+          ? "View all " + r.topic.items.length + " "
+          : "") +
+        "→</span></a>"
       cards.append(title)
     }
-    const el = live ? example(r) : card(r)
+    if (!query && dest.groups && !filter && previousGroup !== r.group) {
+      previousGroup = r.group
+      const label = document.createElement("div")
+      label.className = "groupLabel"
+      label.textContent = r.group
+      list.append(label)
+    }
+    const el = live ? example(r) : card(r, motion)
     if (motion) motionPlayer(el, r, still)
-    cards.append(el)
+    list.append(el)
   }
   root.append(cards)
   if (live) {
@@ -693,6 +775,12 @@ function draw() {
       if (active !== row) {
         active = row
         mark(row.dataset.id)
+        const button = cards.querySelector(".anchors [aria-current]")
+        const parent = button.parentElement
+        const rect = button.getBoundingClientRect(),
+          box = parent.getBoundingClientRect()
+        if (rect.top < box.top || rect.bottom > box.bottom)
+          parent.scrollTop += rect.top - box.top - 48
       }
     }
     trackSection()
@@ -843,21 +931,20 @@ function connectSave(save, r) {
     }
   }
 }
-function card(r) {
+function card(r, motion) {
   let a = document.createElement("article")
   a.className = "card"
   a.dataset.id = r.id
+  a.dataset.topic = r.topic.id
   a.innerHTML =
     '<div class="scene" style="background:' +
     r.color +
-    '"><iframe tabindex="-1" aria-hidden="true" inert loading="lazy" title="' +
-    r.title +
-    '"></iframe><button class="cover" tabindex="-1" aria-label="Preview ' +
+    '"><button class="cover" tabindex="-1" aria-label="Preview ' +
     r.title +
     '"></button></div><div class="meta"><button>' +
     r.title +
     "<small>" +
-    (current().items && !$("query").value.trim() ? r.intent : r.topic.title) +
+    (current().items && !$("query").value.trim() ? r.group : r.topic.title) +
     " &nbsp;·&nbsp; " +
     (r.engine || r.tech) +
     '</small></button><button class="icon" aria-label="Code for ' +
@@ -871,7 +958,12 @@ function card(r) {
     '">' +
     icon("Saved") +
     "</button></div>"
-  a.querySelector("iframe").srcdoc = preview(r, true)
+  const scene = a.querySelector(".scene")
+  if (motion) scene.prepend(specimen(r))
+  else {
+    scene.recipe = r
+    previewWindow.observe(scene)
+  }
   let [cover, open, code, save] = a.querySelectorAll("button")
   cover.onclick = open.onclick = () => show(r)
   code.onclick = () => show(r, true)

@@ -7,40 +7,96 @@ export const sections = [
       {
         id: "buttons",
         title: "Buttons",
-        items: [
-          "primary",
-          "secondary",
-          "icons",
-          "grouped",
-          "split",
-          "busy",
-          "press",
-          "danger",
-        ],
+        groups: {
+          "Core actions": [
+            "primary",
+            "secondary",
+            "danger",
+            "full-action",
+            "key-action",
+            "file-download",
+          ],
+          "Icon actions": [
+            "icons",
+            "pin-action",
+            "floating-add",
+            "step-arrows",
+          ],
+          Groups: ["grouped", "split", "zoom-bar", "format-bar", "tag-row"],
+          Feedback: ["press", "busy", "clap", "follow", "retry"],
+        },
       },
       {
         id: "inputs",
         title: "Form fields",
-        items: [
-          "email",
-          "prefix",
-          "validation",
-          "password",
-          "rating",
-          "tabs",
-          "count",
-          "quantity",
-        ],
+        groups: {
+          "Text fields": [
+            "email",
+            "prefix",
+            "validation",
+            "password",
+            "search-clear",
+            "bio",
+            "count",
+            "phone-number",
+          ],
+          Choices: ["rating", "tabs", "plan-choice", "mail-opt", "timezone"],
+          "Numbers & dates": [
+            "quantity",
+            "budget-range",
+            "event-date",
+            "invoice",
+          ],
+          Specialized: ["swatch", "avatar-file", "otp"],
+        },
       },
       {
         id: "actions",
         title: "Actions & dialogs",
-        items: ["save", "mute", "review", "sort"],
+        groups: {
+          Confirmations: [
+            "review",
+            "remove-draft",
+            "leave-edit",
+            "invite-review",
+          ],
+          "Menus & choices": [
+            "sort",
+            "export-format",
+            "share-menu",
+            "view-order",
+          ],
+          Preferences: [
+            "save",
+            "mute",
+            "compact-mode",
+            "preview-theme",
+            "lock-field",
+          ],
+          Notifications: ["dismiss", "undo", "status-pop"],
+        },
       },
       {
         id: "data",
         title: "Data & details",
-        items: ["chart", "disclosure", "meter", "timeline"],
+        groups: {
+          Metrics: [
+            "chart",
+            "meter",
+            "spark",
+            "donut",
+            "stack",
+            "delta",
+            "distribution",
+          ],
+          "Lists & tables": [
+            "timeline",
+            "leaderboard",
+            "rate-table",
+            "status-list",
+          ],
+          Details: ["disclosure", "metadata", "tree", "person", "diff"],
+        },
       },
     ],
   },
@@ -52,22 +108,108 @@ export const sections = [
       {
         id: "heroes",
         title: "Hero sections",
-        items: ["ridge", "agency", "vinyl", "summit", "mono", "album", "hero"],
+        groups: {
+          Editorial: [
+            "hero",
+            "agency",
+            "dispatch",
+            "type-foundry",
+            "recipe-book",
+          ],
+          Centered: ["album", "mono", "conference", "observatory", "residency"],
+          Split: [
+            "ridge",
+            "vinyl",
+            "summit",
+            "skincare",
+            "runner",
+            "build-tool",
+          ],
+          "Local services": ["bakery", "cabin", "architecture"],
+        },
       },
       {
         id: "marketing",
         title: "Events & pricing",
-        items: ["pricing", "ticket", "sessions", "questions"],
+        groups: {
+          "Plans & costs": [
+            "pricing",
+            "price-toggle",
+            "seat-price",
+            "price-faq",
+            "service-menu",
+          ],
+          Events: [
+            "ticket",
+            "sessions",
+            "workshop-list",
+            "speaker-list",
+            "pass",
+            "venue",
+          ],
+          "Booking & support": [
+            "questions",
+            "slot",
+            "return-guide",
+            "rental",
+            "class-info",
+          ],
+        },
       },
       {
         id: "workspaces",
         title: "App layouts",
-        items: ["board", "settings", "files", "receipt"],
+        groups: {
+          "Projects & files": [
+            "board",
+            "files",
+            "inbox",
+            "milestones",
+            "asset-list",
+            "split-editor",
+          ],
+          "Account & team": [
+            "settings",
+            "profile-editor",
+            "role-table",
+            "preferences",
+            "usage",
+          ],
+          "Orders & billing": [
+            "receipt",
+            "cart",
+            "ship",
+            "statement",
+            "billing-log",
+          ],
+        },
       },
       {
         id: "footers",
         title: "Footers",
-        items: ["studio-footer", "journal-footer", "store-footer"],
+        groups: {
+          "Studio & company": [
+            "studio-footer",
+            "mono-footer",
+            "portfolio-footer",
+            "agency-footer",
+            "legal-footer",
+          ],
+          "Publishing & community": [
+            "journal-footer",
+            "news-footer",
+            "docs-footer",
+            "meetup-footer",
+            "pod-footer",
+          ],
+          "Store & support": [
+            "store-footer",
+            "cafe-footer",
+            "travel-footer",
+            "market-footer",
+            "support-footer",
+          ],
+        },
       },
     ],
   },
@@ -79,22 +221,82 @@ export const sections = [
       {
         id: "loading",
         title: "Loaders & progress",
-        items: ["orbit", "scan", "dots", "progress"],
+        groups: {
+          Indeterminate: ["orbit", "dots", "arc", "chase", "signal-bars"],
+          Progress: [
+            "progress",
+            "ring-fill",
+            "steps-done",
+            "fill-level",
+            "segments",
+            "countdown-dial",
+          ],
+          Status: ["scan", "shimmer", "complete", "beacon", "sync-files"],
+        },
       },
       {
         id: "reveals",
         title: "Text & reveals",
-        items: ["type", "underline", "trace", "postcard"],
+        groups: {
+          Lettering: [
+            "type",
+            "tracking",
+            "typewriter",
+            "glyph-rise",
+            "print-shadow",
+          ],
+          Emphasis: ["underline", "mark", "outline-text", "shine", "brackets"],
+          Illustration: [
+            "trace",
+            "postcard",
+            "sun-title",
+            "window",
+            "fold-map",
+            "annotation",
+          ],
+        },
       },
       {
         id: "gestures",
         title: "Button feedback",
-        items: ["bounce", "lift", "pulse", "swing"],
+        groups: {
+          "File actions": [
+            "refresh-spin",
+            "download-dip",
+            "send-fly",
+            "add-turn",
+          ],
+          Reactions: ["heart-beat", "star-flip", "bell-ring", "confirm-tick"],
+          Navigation: ["play-shift", "expand-arrow", "shuffle", "back-pull"],
+          "Animation engines": ["bounce", "lift", "pulse", "swing"],
+        },
       },
       {
         id: "transitions",
         title: "Transitions",
-        items: ["wipe", "focus", "rise"],
+        groups: {
+          Panels: [
+            "rise",
+            "slide-over",
+            "drop-down",
+            "toast-enter",
+            "panel-stack",
+          ],
+          "Scene changes": [
+            "wipe",
+            "page-flip",
+            "curtain-up",
+            "iris-open",
+            "diagonal",
+          ],
+          Appearance: [
+            "focus",
+            "cross-in",
+            "tilt-in",
+            "desaturate",
+            "zoom-back",
+          ],
+        },
       },
     ],
   },
@@ -106,26 +308,78 @@ export const sections = [
       {
         id: "lighting",
         title: "Light & glow",
-        items: ["eclipse", "halo", "prism", "spot"],
+        groups: {
+          Atmosphere: [
+            "eclipse",
+            "dawn-line",
+            "aurora",
+            "portal",
+            "stage-light",
+          ],
+          Typography: ["prism", "neon", "chrome", "duplicate", "backlit"],
+          Indicators: ["halo", "spot", "led", "fuel", "broadcast", "lens"],
+        },
       },
       {
         id: "surfaces",
         title: "Frames & textures",
-        items: ["stamp", "frame", "weave", "ribbon"],
+        groups: {
+          Edges: [
+            "stamp",
+            "frame",
+            "ticket-cut",
+            "brackets-frame",
+            "double-rule",
+            "spectrum-edge",
+          ],
+          "Paper & labels": ["ribbon", "tape", "offset", "peel", "seal"],
+          Materials: ["weave", "brushed", "cork", "ribbed", "emboss"],
+        },
       },
       {
         id: "media",
         title: "Audio & imagery",
-        items: ["wave", "duotone", "record", "compare"],
+        groups: {
+          Audio: ["wave", "record", "cassette", "audio-clock", "equalizer"],
+          "Image treatments": [
+            "duotone",
+            "compare",
+            "film",
+            "arch",
+            "polaroid",
+            "mosaic",
+          ],
+          Overlays: [
+            "vignette",
+            "caption",
+            "play-mark",
+            "panorama",
+            "contact-sheet",
+          ],
+        },
       },
       {
         id: "patterns",
         title: "Backgrounds",
-        items: ["checker", "grid-paper", "dots-paper"],
+        groups: {
+          Grids: [
+            "grid-paper",
+            "checker",
+            "dots-paper",
+            "blueprint",
+            "ruled",
+            "iso",
+          ],
+          Geometry: ["facets", "scales", "rings-paper", "plaid", "sunburst"],
+          "Soft fields": ["mist", "frost", "ink-cloud", "fog-dots"],
+        },
       },
     ],
   },
 ]
+for (const section of sections)
+  for (const topic of section.topics)
+    topic.items = Object.values(topic.groups).flat()
 export function indexLibrary(records) {
   const byId = new Map(records.map((r) => [r.id, r]))
   const indexed = []
@@ -135,7 +389,10 @@ export function indexLibrary(records) {
         const recipe = byId.get(id)
         if (!recipe || recipe.category !== section.category)
           throw Error("Missing, repeated or misplaced recipe " + id)
-        indexed.push({ ...recipe, section, topic })
+        const group = Object.keys(topic.groups).find((name) =>
+          topic.groups[name].includes(id),
+        )
+        indexed.push({ ...recipe, section, topic, group })
         byId.delete(id)
       }
     }
