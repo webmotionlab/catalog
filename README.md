@@ -1,8 +1,19 @@
 # WebMotionLab / catalog
 
-A local workshop for developers comparing ways to build the same interface. Browse 24 working web examples. Preview a state, check its dependencies and copy the implementation you need.
+A local workshop for developers comparing ways to build the same interface. [Browse 48 working examples](https://ui.dots.to/#all). Preview a state, check its dependencies and copy the implementation you need.
 
 ![Desktop library](docs/library.png)
+
+## Browse by task
+
+| Category | Topics |
+| --- | --- |
+| [Page sections](https://ui.dots.to/#blocks) | [Hero sections](https://ui.dots.to/#heroes) · [Events & pricing](https://ui.dots.to/#marketing) · [App layouts](https://ui.dots.to/#workspaces) |
+| [Visual effects](https://ui.dots.to/#effects) | [Light & glow](https://ui.dots.to/#lighting) · [Frames & textures](https://ui.dots.to/#surfaces) · [Audio & imagery](https://ui.dots.to/#media) |
+| [Motion](https://ui.dots.to/#motion) | [Loaders & progress](https://ui.dots.to/#loading) · [Text & reveals](https://ui.dots.to/#reveals) · [Button feedback](https://ui.dots.to/#gestures) |
+| [Components](https://ui.dots.to/#components) | [Actions & dialogs](https://ui.dots.to/#actions) · [Forms & inputs](https://ui.dots.to/#inputs) · [Data & details](https://ui.dots.to/#data) |
+
+Overview features one example from each topic. Searching or filtering there checks the entire collection. On narrower screens use Browse to navigate. Copy the page URL to share a category or topic. Search, filters and local bookmarks stay private to your browser.
 
 ## Local workshop
 
@@ -22,12 +33,12 @@ For HTML and vanilla JS, paste the complete document into index.html. If a modul
 - [catalog](https://github.com/webmotionlab/catalog) — An interactive workshop for discovering, testing and copying WebMotionLab examples.
 - [laravel](https://github.com/webmotionlab/laravel) — Blade disclosure and a session-backed Livewire preference form.
 - [bindings](https://github.com/webmotionlab/bindings) — Independent React and Vue packages for disclosure, bookmarks and press feedback.
-- [motion](https://github.com/webmotionlab/motion) — Seven motion recipes for CSS, SVG, Web Animations, Motion, Anime.js and GSAP.
-- [elements](https://github.com/webmotionlab/elements) — 17 portable controls, effects and page blocks with typed document generation.
+- [motion](https://github.com/webmotionlab/motion) — 12 motion recipes for CSS, SVG, Web Animations, Motion, Anime.js and GSAP.
+- [elements](https://github.com/webmotionlab/elements) — 36 portable controls, effects and page blocks with typed document generation.
 
 ## Maintaining the workshop
 
-Use sibling checkouts with the names above. Edit a recipe or adapter in its owning project, test it, then run `node sync.mjs` here. Review and commit library.json alongside the matching change. It contains executable, trusted source. Never feed unreviewed content or user input to the frames. Keep engine versions in main.js aligned with package-lock.json. The preview loads local engine bundles from /engines and assumes the site root.
+Use sibling checkouts with the names above. Edit a recipe or adapter in its owning project and test it. Assign every new ID to one topic in sections.js, keeping existing IDs stable for bookmarks. The first example represents its topic on Overview. Then run `node sync.mjs` here. Review and commit library.json alongside the matching change. It contains executable, trusted source. Never feed unreviewed content or user input to the frames. Keep engine versions in main.js aligned with package-lock.json. The preview loads local engine bundles from /engines and assumes the site root.
 
 Run `npm run build` and `npm test` with local Chrome. On Linux CI use `npx playwright install --with-deps chromium` and `CI=true npm test`. The suite covers responsive overflow, clipboard content, search, dialog dismissal, mounted controls, motion preferences and selected axe checks. Review the generated evidence images against docs/library.png. The desktop baseline is a visual reference. Browser font differences preclude exact pixel assertions.
 

@@ -34,17 +34,17 @@
       </nav>
     </header>
     <main id="library" class="wrap">
-      <aside>
+      <aside aria-label="Browse library">
         <h2>Browse</h2>
         <div id="cats"></div>
-        <h2>Technology</h2>
-        <div id="tech"></div>
-        <h2>Dependencies</h2>
-        <div id="deps"></div>
+        <label id="jumpLabel"
+          >Browse
+          <select id="jump" aria-label="Browse library"></select
+        ></label>
       </aside>
       <section class="collection">
         <div class="top">
-          <h1>Explore library</h1>
+          <h1 id="heading" tabindex="-1">Explore library</h1>
           <span id="count" aria-live="polite"></span><span class="grow"></span>
           <label class="search"
             ><span id="lens"></span
@@ -63,7 +63,17 @@
             Filters
           </button>
         </div>
-        <div hidden id="filters"></div>
+        <div hidden id="filters">
+          <fieldset>
+            <legend>Technology</legend>
+            <div id="tech"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Dependencies</legend>
+            <div id="deps"></div>
+          </fieldset>
+        </div>
+        <div id="trail"></div>
         <output id="storage"></output>
         <div id="grid"></div>
         <footer>

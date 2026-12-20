@@ -1,9 +1,15 @@
+import { indexLibrary, sections } from "./sections.js"
 import { chromium } from "playwright"
 import AxeBuilder from "@axe-core/playwright"
 import { readFile, mkdir } from "node:fs/promises"
 import assert from "node:assert/strict"
 import { createServer } from "vite"
 const { records } = JSON.parse(await readFile("library.json"))
+assert.equal(indexLibrary(records).length, records.length)
+assert.equal(
+  new Set(sections.flatMap((s) => [s.id, ...s.topics.map((t) => t.id)])).size,
+  sections.length + sections.flatMap((s) => s.topics).length,
+)
 const server = await createServer({ server: { host: "127.0.0.1", port: 5192 } })
 await server.listen()
 const browser = await chromium.launch({
@@ -62,6 +68,51 @@ try {
     "true",
   )
   await blocked.close()
+  const expectItems = async (ids) => {
+    await page.waitForFunction(
+      (expected) =>
+        Array.from(
+          document.querySelectorAll(".card"),
+          (c) => c.dataset.id,
+        ).join() === expected.join(),
+      ids,
+    )
+    assert.deepEqual(
+      await page
+        .locator(".card")
+        .evaluateAll((cards) => cards.map((c) => c.dataset.id)),
+      ids,
+    )
+  }
+  await expectItems(sections.flatMap((s) => s.topics.map((t) => t.items[0])))
+  const direct = await context.newPage()
+  await direct.goto(server.resolvedUrls.local[0] + "#heroes")
+  await direct.waitForSelector(".card")
+  await direct.keyboard.press("Tab")
+  await direct.keyboard.press("Enter")
+  assert.equal(await direct.evaluate(() => location.hash), "#heroes")
+  assert.equal(
+    await direct.evaluate(() => document.activeElement.id),
+    "heading",
+  )
+  assert.equal(await direct.locator(".card").count(), 4)
+  await direct.close()
+  await page.focus("#jump")
+  await page.keyboard.type("actions", { delay: 55 })
+  await page.waitForURL("**/#actions", { timeout: 3500 })
+  await expectItems(sections[3].topics[0].items)
+  assert.equal(await page.evaluate(() => document.activeElement.id), "jump")
+  await page.goBack()
+  await expectItems(sections.flatMap((s) => s.topics.map((t) => t.items[0])))
+  await page.selectOption("#jump", "heroes")
+  await expectItems(sections[0].topics[0].items)
+  await page.click("#toggle")
+  await page.check("#tech input[value='HTML/CSS']")
+  assert.equal(await page.locator(".card").count(), 4)
+  await page.click("#reset")
+  await page.click("#toggle")
+  await page.selectOption("#jump", "library")
+  await page.waitForSelector(".view")
   await page.setViewportSize({ width: 1366, height: 900 })
   const axe = async () => {
     const { violations } = await new AxeBuilder({ page })
@@ -89,6 +140,36 @@ try {
   await page.keyboard.type("orbital")
   assert.equal(await page.locator(".card").count(), 1)
   await page.fill("#query", "")
+  for (const section of sections) {
+    await page.click(".view[href='#" + section.id + "']")
+    await expectItems(section.topics.flatMap((t) => t.items))
+    for (const topic of section.topics) {
+      await page.click("#cats [href='#" + topic.id + "']")
+      await page.waitForFunction(
+        (title) => document.querySelector("h1").textContent === title,
+        topic.title,
+      )
+      await expectItems(topic.items)
+    }
+    await page.click("#cats [href='#library']")
+  }
+  await page.fill("#query", "light & glow")
+  await expectItems(sections[1].topics[0].items)
+  await page.click("#clearSearch")
+  await page.click("#toggle")
+  await page.check("#tech input[value='Vue']")
+  await expectItems(["save", "disclosure"])
+  await page.click("#reset")
+  await page.click("#toggle")
+  await page.click('[data-id="save"] .meta button:last-child')
+  await page.click("#cats [href='#saved']")
+  await expectItems(["save"])
+  await page.reload()
+  await expectItems(["save"])
+  await page.click('[data-id="save"] .meta button:last-child')
+  await expectItems([])
+  await page.click("#cats [href='#all']")
+  await expectItems(indexLibrary(records).map((r) => r.id))
   for (const r of records) {
     await page
       .locator(".meta>button:first-child")
@@ -102,6 +183,37 @@ try {
       await page.evaluate(() => navigator.clipboard.readText()),
       r.source,
     )
+    if (r.id === "board") {
+      const task = frame.getByRole("button", { name: "Brief" })
+      await task.press("Enter")
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "Brief moved to To do",
+      )
+    }
+    if (r.id === "quantity") {
+      await frame.getByRole("button", { name: "Add one" }).click()
+      assert.equal(await frame.locator("input").inputValue(), "3")
+    }
+    if (r.id === "sessions") {
+      await frame.locator("select").selectOption({ index: 1 })
+      await frame.getByText("Open studios").waitFor()
+    }
+    if (r.id === "receipt") {
+      await frame.locator("input").check()
+      assert.equal(await frame.locator("output").textContent(), "€30")
+    }
+    if (r.id === "mute") {
+      await frame.locator("button").press("Enter")
+      assert.equal(
+        await frame.locator("button").getAttribute("aria-pressed"),
+        "true",
+      )
+    }
+    if (r.id === "rating") {
+      await frame.locator("input:checked").press("ArrowLeft")
+      assert.equal(await frame.locator("input:checked").inputValue(), "3")
+    }
     if (r.id === "review") {
       await frame.locator("body>button").click()
       await frame.locator("[value=keep]").click()

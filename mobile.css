@@ -1,15 +1,77 @@
-.mobile {
-  display: none;
-}
 @media (max-width: 870px) {
-  .mobile {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    width: 100%;
+  main.wrap {
+    display: block;
+    padding: 18px 0;
   }
-  #filters .mobile label {
+  main aside {
+    position: static;
+    padding: 0;
+    margin-bottom: 15px;
+    overflow: visible;
+  }
+  aside #jumpLabel {
     display: flex;
     align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  #jump {
+    flex: 1;
+    min-width: 0;
+  }
+  aside h2,
+  #cats,
+  .github span {
+    display: none;
+  }
+  main .top {
+    flex-wrap: wrap;
+  }
+  main .search {
+    width: 235px;
+  }
+  header nav {
+    gap: 16px;
+    height: 62px;
+  }
+  nav .brand {
+    margin-right: 0;
+    font-size: 18px;
+  }
+  nav #theme {
+    padding-left: 10px;
+  }
+}
+@media (max-width: 660px) {
+  #grid .cards,
+  main #grid:has(.shelf) .cards:has(.card:nth-child(4)) {
+    grid-template-columns: 1fr;
+  }
+  main .search {
+    order: 5;
+    width: 100%;
+  }
+  nav .active,
+  .search kbd {
+    display: none;
+  }
+  main .top {
+    margin-bottom: 16px;
+  }
+  .card .scene {
+    height: 230px;
+  }
+  header nav {
+    gap: 12px;
+  }
+  .brand img {
+    width: 28px;
+  }
+  #modal {
+    padding: 15px;
+  }
+  dialog .bottom {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 }
