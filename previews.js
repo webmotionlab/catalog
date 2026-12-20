@@ -1,19 +1,32 @@
+import { canvasColors } from "./copy-source.js"
+import { settings, editedDocument, designCss } from "./design.js"
 import { themedDocument, watchFrame } from "./preview-theme.js"
 
 // Trusted package documents only. Each demo owns its iframe lifecycle.
-export function preview(r, still = false) {
+export function preview(r, still = false, t = settings(r.id)) {
   let html = still ? r.still : r.source
   if (r.engine)
     html = html.replace(
       'from "' + r.engine + '"',
       'from "/engines/' + r.engine + '.js"',
     )
-  return themedDocument(html, r.id)
+  const doc = themedDocument(editedDocument(html, t), r.id)
+  const styles = designCss(t, r)
+  const css = styles ? canvasColors(r) + styles : ""
+  return css
+    ? doc.replace(
+        "</style>",
+        () => "</style><style data-design>" + css + "</style>",
+      )
+    : doc
 }
 
 export function specimen(r, live = false) {
   const frame = document.createElement("iframe")
   watchFrame(frame)
+  frame.recipe = r
+  frame.live = live
+  frame.dataset.design = settings(r.id).scheme || ""
   frame.title = r.title
   if (!live) {
     frame.inert = true
@@ -52,9 +65,10 @@ export function tile(topic, record, count) {
   const image = document.createElement("div")
   image.setAttribute("aria-hidden", "true")
   image.className = "thumb thumb-" + topic.id
-  if (record.section.id === "applications")
+  if (record.section.id === "applications" || topic.standard)
     image.classList.add("application-thumb")
-  if (thumbs[topic.id]) image.innerHTML = thumbs[topic.id]
+  if (thumbs[topic.id] && !designCss(settings(record.id)))
+    image.innerHTML = thumbs[topic.id]
   else image.append(specimen(record))
   const name = document.createElement("strong")
   name.textContent = topic.title
@@ -127,7 +141,11 @@ export function motionPlayer(article, r, still) {
     frame.srcdoc = preview(r)
   }
   replay.disabled = timeline.disabled = true
-  time.textContent = still ? "Static" : interactive ? "Press · 0.48s" : "Ready"
+  time.textContent = still
+    ? "Static"
+    : interactive
+      ? "Press · " + Number(settings(r.id).duration || 480) / 1000 + "s"
+      : "Ready"
   if (!still) {
     replay.disabled = false
     timeline.oninput = () => {

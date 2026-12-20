@@ -63,7 +63,7 @@ export function siteTheme() {
 export function syncFrame(frame) {
   const root = frame.contentDocument?.documentElement
   if (!root || !supportsPreviewTheme()) return
-  const scheme = frame.dataset.scheme || siteTheme()
+  const scheme = frame.dataset.design || frame.dataset.scheme || siteTheme()
   root.style.colorScheme = scheme
   root.toggleAttribute("data-night", scheme === "dark")
 }

@@ -98,6 +98,50 @@ export const sections = [
           Details: ["disclosure", "metadata", "tree", "person", "diff"],
         },
       },
+      {
+        id: "cards",
+        title: "Cards & lists",
+        groups: {
+          People: ["contact-pass", "byline-card", "reviewers-list"],
+          Collections: ["reading-stack", "folder-summary", "swatch-book"],
+          Activity: ["release-card", "trip-card", "training-log"],
+        },
+        standard: true,
+      },
+      {
+        id: "feedback",
+        title: "Alerts & feedback",
+        groups: {
+          "System notices": [
+            "maintenance-window",
+            "sync-offline",
+            "quota-notice",
+          ],
+          "Task results": ["queued-export", "invite-sent", "failed-import"],
+          "Empty states": ["inbox-clear", "empty-search", "first-board"],
+        },
+        standard: true,
+      },
+      {
+        id: "tables",
+        title: "Tables & reports",
+        groups: {
+          Finance: ["fee-summary", "ledger-lines", "budget-table"],
+          Operations: ["shift-grid", "stock-ledger", "parcel-list"],
+          Comparison: ["feature-matrix", "latency-table", "rank-trends"],
+        },
+        standard: true,
+      },
+      {
+        id: "pickers",
+        title: "Selection controls",
+        groups: {
+          Scheduling: ["weekday-pick", "visit-window", "reminder-time"],
+          Preferences: ["display-density", "notice-channels", "locale-pick"],
+          Products: ["finish-options", "size-bundle", "service-extras"],
+        },
+        standard: true,
+      },
     ],
   },
   {
@@ -329,6 +373,54 @@ export const sections = [
             "support-footer",
           ],
         },
+      },
+      {
+        id: "plans",
+        title: "Pricing sections",
+        groups: {
+          Subscriptions: ["studio-plans", "annual-savings", "member-levels"],
+          "Usage based": ["api-meter", "storage-cost", "credits-pack"],
+          Services: ["service-rates", "class-passes", "maintenance-retainer"],
+        },
+        standard: true,
+      },
+      {
+        id: "stories",
+        title: "Testimonials & proof",
+        groups: {
+          "Customer voices": ["portrait-quote", "quote-pair", "reader-mail"],
+          "Case studies": ["case-turnaround", "launch-diary", "customer-story"],
+          Community: ["member-wall", "rating-breakdown", "press-snippets"],
+        },
+        standard: true,
+      },
+      {
+        id: "features",
+        title: "Feature sections",
+        groups: {
+          "Product tours": [
+            "product-pillars",
+            "editor-tour",
+            "integration-hub",
+          ],
+          Workflows: [
+            "publishing-steps",
+            "workflow-toggle",
+            "release-pipeline",
+          ],
+          Benefits: ["benefit-split", "field-kit", "format-grid"],
+        },
+        standard: true,
+      },
+      {
+        id: "faqs",
+        title: "FAQs & support",
+        groups: {
+          "Before purchase": ["shipping-faq", "licensing-faq", "workshop-faq"],
+          "Using a product": ["setup-faq", "format-faq", "account-faq"],
+          Policies: ["returns-faq", "billing-faq", "delivery-policy"],
+        },
+        standard: true,
       },
     ],
   },

@@ -1,9 +1,16 @@
 import { matrix, playground, syncPlaygrounds } from "./designer.js"
-import { siteTheme, supportsPreviewTheme, syncFrame, watchFrame } from "./preview-theme.js"
+import {
+  siteTheme,
+  supportsPreviewTheme,
+  syncFrame,
+  watchFrame,
+} from "./preview-theme.js"
 import { tile, specimen, copy, preview, motionPlayer } from "./previews.js"
 import { indexLibrary, sections } from "./sections.js"
 import { records, variants } from "./library.json"
-import { sourceFor, placementNote } from "./copy-source.js"
+import { placementNote } from "./copy-source.js"
+import { exportSource as sourceFor, copyHint } from "./formats.js"
+import { designPanel, settings, supportsTiming } from "./design.js"
 const $ = (id) => document.getElementById(id)
 const paths = {
   desktop: "M2 4h20v13H2zM12 17v4M8 21h8",
@@ -91,6 +98,7 @@ const stacks = [
   "HTML/CSS",
   "JavaScript",
   "TypeScript",
+  "Tailwind",
   "React",
   "Vue",
   "Blade",
@@ -235,7 +243,16 @@ function updateCounts() {
   })
 }
 const specs = (r) => ({
-  Technology: [r.tech, "TypeScript", ...r.formats],
+  Technology: [
+    ...new Set([
+      r.tech,
+      "TypeScript",
+      "React",
+      "Vue",
+      "Tailwind",
+      ...r.formats,
+    ]),
+  ],
   Dependencies: [r.engine || "None"],
   Intent: [r.intent],
   Platform: [
@@ -348,6 +365,15 @@ let tab = "Gallery",
 const preference = matchMedia("(prefers-reduced-motion: reduce)")
 const titles = { library: "UI library", motion: "Motion library" }
 const descriptions = {
+  cards: "Browse profiles, files and activity at a glance.",
+  tables: "Read, compare and summarize data in compact reports.",
+  feedback:
+    "Explain changes, guide recovery and give empty screens a next step.",
+  pickers: "Choose one option or combine multiple selections.",
+  plans: "Compare tiers, billing options and feature limits.",
+  stories: "Show customer outcomes through quotes and evidence.",
+  features: "Explain a product through its capabilities and workflows.",
+  faqs: "Answer common questions and guide readers to support.",
   library:
     "Browse components, page sections, motion and visual effects. Preview an example and copy its source.",
   components:
@@ -402,6 +428,19 @@ const picks = {
   media: ["cassette", "polaroid", "equalizer"],
   patterns: ["blueprint", "facets", "mist"],
 }
+for (const section of sections)
+  for (const topic of section.topics)
+    picks[topic.id] ??= Object.values(topic.groups)
+      .slice(0, section.wide ? 2 : 3)
+      .map((items) => items[0])
+const related = [
+  ["cards", "workspaces"],
+  ["feedback", "actions"],
+  ["tables", "data"],
+  ["pickers", "inputs"],
+  ["plans", "marketing"],
+  ["stories", "features", "heroes", "faqs"],
+]
 let showEvery = false
 const previewWindow = new IntersectionObserver(
   (entries) => {
@@ -436,12 +475,12 @@ function choices(root, options, active, select) {
 }
 function bar(dest, parent) {
   const root = $("tabs")
-  if (parent?.id === "components") {
+  if (parent?.id === "components" && !dest.standard) {
     choices(root, ["Gallery", "Grid", "States", "Playground"], tab, (v) => {
       tab = v
     })
   }
-  if (parent?.wide) {
+  if (parent?.wide || (parent?.id === "components" && dest.standard)) {
     choices(root, ["Gallery", "Grid"], tab, (v) => {
       tab = v
     })
@@ -477,6 +516,7 @@ function draw() {
   const designing =
     !query &&
     parent?.id === "components" &&
+    !dest.standard &&
     ["States", "Playground"].includes(tab)
   const appearance = theme ? theme === "dark" : motion && motionDefault
   document.documentElement.classList.toggle("dark", appearance)
@@ -491,6 +531,7 @@ function draw() {
     "wrap " + (directory ? "directory " : "") + (query ? "results" : family.id)
   $("library").dataset.topic = parent ? dest.id : ""
   $("allLink").hidden = !directory
+  $("design").hidden = designing
   $("toggle").hidden = designing
   if (designing) $("filters").hidden = true
   $("toggle").setAttribute("aria-expanded", String(!$("filters").hidden))
@@ -518,6 +559,15 @@ function draw() {
   document.title = $("heading").textContent + " · WebMotionLab"
   $("intro").hidden = query !== "" || designing || !descriptions[dest.id]
   $("intro").textContent = descriptions[dest.id] || ""
+  const links = related.find((ids) => ids.includes(dest.id))
+  $("related").hidden = Boolean(query || designing || !links)
+  $("related").innerHTML = links
+    ? "Related " +
+      destinations
+        .filter((d) => links.includes(d.id) && d !== dest)
+        .map((d) => '<a href="#' + d.id + '">' + d.title + "</a>")
+        .join(" ")
+    : ""
   if (directory)
     $("intro").textContent =
       records.length +
@@ -804,7 +854,17 @@ function draw() {
   }
 }
 function formatsFor(r) {
-  return [r.tech, "Full page", ...r.formats, "TypeScript"]
+  return [
+    r.tech,
+    "Tailwind",
+    "React",
+    "Vue",
+    "TypeScript",
+    "Full page",
+    ...r.formats.map((v) =>
+      ["Vue", "React"].includes(v) ? v + " binding" : v,
+    ),
+  ]
 }
 function example(r) {
   const row = document.createElement("article")
@@ -825,6 +885,7 @@ function example(r) {
  <div class="exampleBar">
   <button class="inlinePreview" aria-pressed="true">Preview</button>
   <button class="inlineCode" aria-pressed="false">Code</button>
+  <button class="inlineTune" aria-label="Customize ${r.title}" title="Customize">${icon("filter")}<span>Customize</span></button>
   <span class="grow"></span>
   <div class="sizes" role="group" aria-label="Preview width">
     ${sizes.map(([pic, name, width], i) => '<button class="icon" data-size="' + width + '" aria-label="' + name + '" title="' + name + '" aria-pressed="' + (i === 0) + '">' + icon(pic) + "</button>").join("")}
@@ -855,7 +916,8 @@ function example(r) {
     doc.body.style.minHeight = minimum + "px"
     if (!block) {
       doc.body.style.paddingBlock = "18px"
-      if (supportsPreviewTheme()) doc.body.style.background = "transparent"
+      if (supportsPreviewTheme() && !frame.dataset.design)
+        doc.body.style.background = "transparent"
     }
     // Resolve viewport-height heroes against a stable height while the iframe grows.
     if (r.topic.id === "heroes")
@@ -877,10 +939,17 @@ function example(r) {
     source = find("code"),
     output = find("output")
   function updateSource() {
-    source.textContent = sourceFor(r, format.value, variants)
-    find(".hint").textContent = [placementNote(r,format.value),"Follows your site's color-scheme, .dark / .light or data-theme."].filter(Boolean).join(" ")
+    source.textContent = sourceFor(r, format.value, variants, settings(r.id))
+    find(".hint").textContent = [
+      placementNote(r, format.value),
+      copyHint(format.value, settings(r.id)),
+    ]
+      .filter(Boolean)
+      .join(" ")
     output.textContent = ""
   }
+  row.refreshSource = updateSource
+  find(".inlineTune").onclick = () => show(r, false, format.value, true)
   format.onchange = updateSource
   updateSource()
   const modes = [find(".inlinePreview"), find(".inlineCode")]
@@ -945,7 +1014,8 @@ function card(r, motion) {
   a.className = "card"
   a.dataset.id = r.id
   a.dataset.topic = r.topic.id
-  if (r.section.id === "applications") a.classList.add("application")
+  if (r.section.id === "applications" || r.topic.standard)
+    a.classList.add("application")
   a.innerHTML =
     '<div class="scene" style="--scene:' +
     r.color +
@@ -997,20 +1067,40 @@ $("modal").onclose = () => {
 }
 const git = "https://github.com/webmotionlab/"
 const versions = { motion: "12.43.0", gsap: "3.15.1", animejs: "4.5.0" }
-function show(r, focusCode = false, inlineFormat) {
+$("design").onclick = () =>
+  show(
+    sorted.find((r) => r.id === "primary"),
+    false,
+    undefined,
+    true,
+    true,
+  )
+function show(
+  r,
+  focusCode = false,
+  inlineFormat,
+  customize = false,
+  globalOnly = false,
+) {
   $("modal-title").textContent = r.title
   const options = formatsFor(r)
   $("detail").innerHTML = `<p>${r.description}</p>
+ <div class="design-layout">
+ <div class="viewer">
  <div class="tools"><label>Preview width<select id="width"><option value="100%">Fluid</option><option value="320px">320 px</option><option value="600px">600 px</option></select></label>
  <label>Palette<select id="palette"><option value="">Site theme</option><option value="light">Light (original)</option><option value="dark">Dark</option><option value="inverted">Inverted</option></select></label>
  <label>Presentation<select id="mode"><option>Live</option><option>Static</option></select></label>
- <button class="outline" id="replay">Restart</button></div>
+ <button class="outline" id="replay">Restart</button>
+ <button class="outline" id="customize" aria-controls="tune" aria-expanded="${customize}">Customize</button></div>
  <div class="stage"><iframe id="preview" title="${r.title} interactive preview"></iframe></div>
- <p>${r.timing}. Preview runs the web version. Static mode disables motion triggers. Use Tab to reach controls and the native activation keys. Decorative artwork needs no input.</p>
+ </div>
+ <div id="tune" class="tune" ${customize ? "" : "hidden"}></div>
+ <div class="export">
+ <p><span id="timing">${r.timing}</span>. Preview runs the web version. Static mode disables motion triggers. Use Tab to reach controls and the native activation keys. Decorative artwork needs no input.</p>
  <div class="bottom"><select id="format" aria-label="Source format">${options.map((x) => "<option>" + x + "</option>").join("")}</select>
  <button class="primary" id="copy">Copy code</button></div>
  <p id="note"></p><pre tabindex="0"><code id="source"></code></pre><output id="feedback"></output>
- <p>Original example · MIT · v0.1.0 · <a id="origin" target="_blank" rel="noopener">Source &amp; installation ↗</a></p>`
+ <p>Original example · MIT · v0.1.0 · <a id="origin" target="_blank" rel="noopener">Source &amp; installation ↗</a></p></div></div>`
   const frame = $("preview")
   watchFrame(frame)
   if (!supportsPreviewTheme()) {
@@ -1026,41 +1116,100 @@ function show(r, focusCode = false, inlineFormat) {
     syncFrame(frame)
   }
   $("width").onchange = () => ($("preview").style.width = $("width").value)
-  $("mode").onchange = $("replay").onclick = () =>
-    ($("preview").srcdoc = preview(r, $("mode").value === "Static"))
+  if (r.section.wide || r.topic.standard) frame.classList.add("large-demo")
+  $("customize").hidden = globalOnly
+  $("customize").onclick = () => {
+    $("tune").hidden = !$("tune").hidden
+    $("customize").setAttribute("aria-expanded", String(!$("tune").hidden))
+    if (!$("tune").hidden && matchMedia("(max-width:800px)").matches)
+      $("tune").scrollIntoView({ block: "nearest" })
+  }
+  let refreshAll = false,
+    edited = false
+  const getStyle = designPanel(
+    $("tune"),
+    r,
+    (_, saved) => {
+      refreshAll ||= saved
+      edited ||= !globalOnly
+      $("replay").click()
+      format()
+    },
+    globalOnly,
+  )
+  $("modal").addEventListener(
+    "close",
+    () => {
+      if (refreshAll || (edited && r.category === "Motion")) draw()
+      else if (edited) {
+        for (const f of document.querySelectorAll("#grid iframe")) {
+          if (f.recipe?.id !== r.id) continue
+          f.dataset.design = settings(r.id).scheme || ""
+          f.srcdoc = preview(r, !f.live)
+        }
+        document
+          .querySelector('[data-id="' + r.id + '"].example')
+          ?.refreshSource()
+      }
+    },
+    { once: true },
+  )
+  $("mode").onchange = $("replay").onclick = () => {
+    frame.dataset.design = getStyle().scheme || ""
+    $("palette").disabled = Boolean(frame.dataset.design)
+    if (frame.dataset.design) {
+      $("palette").value = ""
+      $("palette").onchange()
+    }
+    frame.srcdoc = preview(r, $("mode").value === "Static", getStyle())
+  }
   if (reduced && r.category === "Motion") $("mode").value = "Static"
   $("replay").click()
   const lib = r.category === "Motion" ? "motion" : "elements"
   let revision = 0
   function format() {
     revision++
+    $("timing").textContent =
+      supportsTiming(r) && (getStyle().duration || getStyle().easing)
+        ? [
+            getStyle().duration
+              ? getStyle().duration + " ms"
+              : "Original duration",
+            getStyle().easing,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : r.timing
     $("copy").textContent = "Copy code"
     const v = $("format").value
-    const fw = r.formats.includes(v)
-    const repo = !fw
-      ? lib
-      : ["React", "Vue"].includes(v)
-        ? "bindings"
-        : "laravel"
+    const fw =
+      (r.formats.includes(v) && !["React", "Vue"].includes(v)) ||
+      v.endsWith(" binding")
+    const repo = !fw ? lib : v.endsWith(" binding") ? "bindings" : "laravel"
     $("origin").href = git + repo
-    $("source").textContent = sourceFor(r, v, variants)
+    $("source").textContent = sourceFor(r, v, variants, getStyle())
     $("note").textContent =
       {
-        React:
+        "React binding":
           "TSX module · React 19 + Motion 12 · use " +
           (r.id === "save" ? "SaveButton" : "Disclosure"),
-        Vue:
+        "Vue binding":
           "TS module · Vue 3 + motion-v 1 · use " +
           (r.id === "save" ? "SaveButton" : "Disclosure"),
         Blade: "Blade view · Laravel 13 · pass label and default slot.",
         Livewire:
           "Livewire 4 view · requires the Preferences class and provider in the Laravel repo.",
-        TypeScript: "Document generator · install the local package first. ",
-        "Full page": "Save as index.html. With no theme set, the page follows your system.",
-      }[v] || "Paste into an existing page with CSS @scope support. Choose Full page for a standalone demo."
-    if (placementNote(r,v)) $("note").textContent += " " + placementNote(r,v)
-    $("note").textContent += " Follows your site's color-scheme, .dark / .light or data-theme."
-    if (v === "React" || v === "Vue")
+        TypeScript: $("source").textContent.startsWith("import")
+          ? "Document generator · install the local package first. "
+          : "Standalone TypeScript document string.",
+        "Full page": "Save as index.html.",
+      }[v] ||
+      (v === r.tech
+        ? "Paste into an existing page with CSS @scope support. "
+        : "")
+    if (placementNote(r, v)) $("note").textContent += " " + placementNote(r, v)
+    $("note").textContent += " " + copyHint(v, getStyle())
+    if (v.endsWith(" binding"))
       $("note").textContent +=
         " · Source tested with skipLibCheck enabled due to third-party declaration errors."
     if (r.engine)
@@ -1110,7 +1259,7 @@ $("guide").onclick = () => {
   $("modal-title").textContent = "Using the library"
   $("detail").innerHTML =
     `<p>Choose a collection in the sidebar or Browse menu. All examples opens the full grid. Use the link next to an example title to share it. Preview width buttons simulate narrower screens. Open the expanded preview for setup requirements. Application UI includes local navigation, store, account and dashboard demos. These use sample data. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
- <h3>From preview to project</h3><ol><li>Paste HTML/CSS or JavaScript into your page. The snippet uses CSS @scope to keep styles local. Choose Full page for a standalone document. Named engines need a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Use the disclosure or bookmark for React and Vue. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
+ <h3>From preview to project</h3><ol><li>Paste HTML/CSS or JavaScript into your page. The snippet uses CSS @scope to keep styles local. Choose Full page for a standalone document. Named engines need a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Choose Tailwind to combine v4 utilities with scoped styles, React for JSX or Vue for a single-file component. Customize changes this example. Save as library defaults reuses style choices on this device. The separate package bindings keep their own API and styling. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
  <h3>Matching your theme</h3><p>Copied components inherit CSS <code>color-scheme</code>. A nearby <code>.dark</code>, <code>.light</code>, <code>data-theme</code> or <code>data-bs-theme</code> set to light or dark takes priority. For a custom theme switch, set <code>color-scheme: dark</code> or <code>color-scheme: light</code> on the component’s parent. Full pages follow your device by default. Frames have their own document, so set the theme inside the frame.</p>
  <h3>Install, update and contribute</h3>${["elements", "motion", "bindings", "laravel", "catalog"].map((x) => '<p><a href="' + git + x + '">' + x + " ↗</a></p>").join("")}`
   $("modal").showModal()

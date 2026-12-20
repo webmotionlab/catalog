@@ -255,7 +255,7 @@ try {
   await direct.click("#cats [href='#all']")
   await direct.waitForSelector(".card")
   await direct.click("#toggle")
-  await direct.check("#tech input[value='React']")
+  await direct.check("#tech input[value='Blade']")
   await direct.goBack()
   await direct.waitForSelector("[data-id=grouped] h2:focus")
   assert.equal(
@@ -263,7 +263,7 @@ try {
     0,
   )
   await direct.click("#toggle")
-  await direct.check("#tech input[value='React']")
+  await direct.check("#tech input[value='Blade']")
   await direct.click("a.brand")
   await direct.waitForSelector(".tile")
   assert.equal(await direct.locator(".tile").count(), topics.length)
@@ -762,7 +762,7 @@ try {
   await page.click("#clearSearch")
   await page.click("#toggle")
   await page.check("#tech input[value='Vue']")
-  await expectItems(["save", "disclosure"])
+  await expectItems(indexLibrary(records).map((r) => r.id))
   await page.click("#reset")
   await page.click("#toggle")
   await page.click("#allLink")

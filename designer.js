@@ -1,3 +1,4 @@
+import { defaultStyle, libraryInk } from "./design.js"
 import { themeRules } from "./copy-source.js"
 import {
   adaptiveCss,
@@ -201,12 +202,13 @@ function snippet({ markup, css: original, adaptive }, format) {
   return "<style>\n" + css + "</style>\n" + markup
 }
 function defaults(id) {
+  const theme = defaultStyle()
   return {
     format: "HTML",
     night: siteTheme() === "dark",
-    size: "M",
-    color: colors.Violet,
-    radius: 8,
+    size: { Compact: "S", Large: "L" }[theme.size] || "M",
+    color: libraryInk() || colors.Violet,
+    radius: Number(theme.radius ?? 8),
     label: types[id].label,
     preset: types[id].presets[0],
     icon: id === "buttons",
@@ -215,9 +217,10 @@ function defaults(id) {
   }
 }
 function palette() {
+  const primary = libraryInk()
   return (
     '<label>Color<select name="color">' +
-    Object.entries(colors)
+    Object.entries(primary ? { "Library ink": primary, ...colors } : colors)
       .map(([k, v]) => '<option value="' + v + '">' + k + "</option>")
       .join("") +
     "</select></label>"
@@ -277,11 +280,13 @@ export function matrix(root, id) {
     })
   }
   root.querySelectorAll("select").forEach(
-    (el) =>
+    (el) => (
+      (el.value = settings[el.name]),
       (el.onchange = () => {
         settings[el.name] = el.value
         render()
-      }),
+      })
+    ),
   )
   render()
 }
@@ -298,6 +303,8 @@ export function syncPlaygrounds() {
 export function playground(root, id, copy) {
   if (!drafts.has(id)) drafts.set(id, defaults(id))
   const config = drafts.get(id)
+  if (!Object.values(colors).includes(config.color))
+    config.color = libraryInk() || colors.Violet
   const data = id === "data",
     action = id === "actions" || id === "buttons"
   root.innerHTML = `<div class="play">
@@ -307,7 +314,7 @@ export function playground(root, id, copy) {
  <div class="codebar"><select aria-label="Code format"><option>HTML</option><option>React</option><option>Vue</option><option>Blade</option></select><button class="outline">Copy code</button></div>
  <output></output><pre tabindex="0"><code></code></pre></div>
  <form class="adjust"><h2>Customize</h2><label>Label<input name="label" maxlength="70"></label>${sizes}${palette()}
- <label>Radius <span></span><input type="range" min="0" max="30" name="radius"></label>
+ <label>Radius <span></span><input type="range" min="0" max="40" name="radius"></label>
  ${data ? '<label>Progress<input type="range" min="0" max="100" name="value"></label>' : '<label><input type="checkbox" name="disabled"> Disabled</label>'}
  ${action ? '<label><input type="checkbox" name="icon"> Leading icon</label>' : ""}
  <button type="reset" class="outline">Reset</button></form></div>

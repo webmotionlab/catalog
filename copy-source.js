@@ -1,3 +1,4 @@
+import { editedDocument, designCss } from "./design.js"
 import { adaptiveCss, artwork } from "./preview-theme.js"
 
 // A private inherited token bridges class-based themes without changing the
@@ -68,7 +69,7 @@ const darkSections = {
   "pod-footer": "#f8e9ff",
   "support-footer": "white",
 }
-function canvasColors({ id, color }) {
+export function canvasColors({ id, color }) {
   const ink = darkSections[id]
   if (ink) {
     let rules =
@@ -147,7 +148,8 @@ function localMarkup(markup) {
 }
 
 export function placementNote(r, format) {
-  return (format === r.tech && r.source.includes("<form")) ||
+  return ([r.tech, "Tailwind", "React", "Vue"].includes(format) &&
+    r.source.includes("<form")) ||
     format === "Livewire"
     ? "This example contains a form. Paste it outside any existing form."
     : ""
@@ -173,8 +175,16 @@ function readable(css, depth = 0) {
     .join("\n")
 }
 
-function component(r, css) {
-  const name = "wml-" + r.id
+// Distinct variants can sit side by side. Keep the original selectors for
+// unedited recipes and derive a repeatable suffix for customized copies.
+function variantSuffix(text) {
+  let n = 0
+  for (let i = 0; i < text.length; i++)
+    n = (Math.imul(n, 31) + text.charCodeAt(i)) | 0
+  return "--" + (n >>> 0).toString(36)
+}
+function component(r, css, customized) {
+  const name = "wml-" + r.id + (customized ? variantSuffix(r.source + css) : "")
   const body = r.source.split("<body>")[1].split("</body>")[0]
   const [markup, script] = body.split('<script type="module">')
   // Keep the demo reset and page-level selectors inside this example.
@@ -266,14 +276,30 @@ function component(r, css) {
   return note ? "<!-- " + note + " -->\n" + result : result
 }
 
-export function sourceFor(r, format, variants) {
+export function sourceFor(r, format, variants, t = {}) {
   if (r.formats.includes(format)) return adapter(format, variants[format])
-  const css = colors(r.source.split("<style>")[1].split("</style>")[0], r)
-  if (format === r.tech) return component(r, css)
+  const custom = designCss(t, r)
+  const original = r.source
+  r = { ...r, source: editedDocument(original, t) }
+  const css =
+    colors(r.source.split("<style>")[1].split("</style>")[0], r) +
+    (custom ? "\n" + custom : "")
+  if (format === r.tech)
+    return component(r, css, custom || original !== r.source)
   const pageStyle =
     "<style>\n" + themeRules("html, body") + "\n" + readable(css) + "\n</style>"
   const meta = '<meta name="color-scheme" content="light dark">'
   if (format === "TypeScript") {
+    if (original !== r.source)
+      return (
+        "const html: string = " +
+        JSON.stringify(
+          r.source.replace(
+            /<style>[\s\S]*?<\/style>/,
+            () => meta + "\n" + pageStyle,
+          ),
+        ).replaceAll("<", "\\u003c")
+      )
     const lib = r.category === "Motion" ? "motion" : "elements"
     return (
       'import { documentFor } from "@webmotionlab/' +

@@ -1,6 +1,6 @@
 # WebMotionLab / catalog
 
-A local workshop for developers comparing ways to build the same interface. [Browse 328 working examples](https://ui.dots.to/#all). Preview a state, check its dependencies and copy the implementation you need.
+A local workshop for developers comparing ways to build the same interface. [Browse 400 working examples](https://ui.dots.to/#all). Preview a state, check its dependencies and copy the implementation you need.
 
 ![Desktop library](docs/library.png)
 
@@ -8,19 +8,21 @@ A local workshop for developers comparing ways to build the same interface. [Bro
 
 | Category | Topics |
 | --- | --- |
-| [Components](https://ui.dots.to/#components) | [Buttons](https://ui.dots.to/#buttons) · [Form fields](https://ui.dots.to/#inputs) · [Actions & dialogs](https://ui.dots.to/#actions) · [Data & details](https://ui.dots.to/#data) |
+| [Components](https://ui.dots.to/#components) | [Buttons](https://ui.dots.to/#buttons) · [Form fields](https://ui.dots.to/#inputs) · [Actions & dialogs](https://ui.dots.to/#actions) · [Data & details](https://ui.dots.to/#data) · [Cards & lists](https://ui.dots.to/#cards) · [Alerts & feedback](https://ui.dots.to/#feedback) · [Tables & reports](https://ui.dots.to/#tables) · [Selection controls](https://ui.dots.to/#pickers) |
 | [Application UI](https://ui.dots.to/#applications) | [Navigation](https://ui.dots.to/#navigation) · [Ecommerce](https://ui.dots.to/#ecommerce) · [Authentication](https://ui.dots.to/#authentication) · [Dashboards](https://ui.dots.to/#dashboards) |
-| [Page sections](https://ui.dots.to/#blocks) | [Hero sections](https://ui.dots.to/#heroes) · [Events & pricing](https://ui.dots.to/#marketing) · [App layouts](https://ui.dots.to/#workspaces) · [Footers](https://ui.dots.to/#footers) |
+| [Page sections](https://ui.dots.to/#blocks) | [Hero sections](https://ui.dots.to/#heroes) · [Events & pricing](https://ui.dots.to/#marketing) · [App layouts](https://ui.dots.to/#workspaces) · [Footers](https://ui.dots.to/#footers) · [Pricing sections](https://ui.dots.to/#plans) · [Testimonials & proof](https://ui.dots.to/#stories) · [Feature sections](https://ui.dots.to/#features) · [FAQs & support](https://ui.dots.to/#faqs) |
 | [Motion](https://ui.dots.to/#motion) | [Loaders & progress](https://ui.dots.to/#loading) · [Text & reveals](https://ui.dots.to/#reveals) · [Button feedback](https://ui.dots.to/#gestures) · [Transitions](https://ui.dots.to/#transitions) |
 | [Visual effects](https://ui.dots.to/#effects) | [Light & glow](https://ui.dots.to/#lighting) · [Frames & textures](https://ui.dots.to/#surfaces) · [Audio & imagery](https://ui.dots.to/#media) · [Backgrounds](https://ui.dots.to/#patterns) |
 
-Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse on smaller screens. Each of the 20 collections has three or four groups, with 69 groups in total. Open a category for highlights or select **All examples** to see everything in it. Search across names, descriptions and groups. Try “seat pricing” or “image treatments”. Filters apply to examples, including search results. Bookmarks, preferences and queries stay in your browser.
+Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse on smaller screens. Each of the 28 collections has three or four groups, with 93 groups in total. Open a category for highlights or select **All examples** to see everything in it. Search across names, descriptions and groups. Try “seat pricing” or “image treatments”. Filters apply to examples, including search results. Bookmarks, preferences and queries stay in your browser.
 
 - Compare live examples in [Buttons](https://ui.dots.to/#buttons) or [Form fields](https://ui.dots.to/#inputs). Use **On this page** to jump to a specific example. The address bar updates to a shareable link such as [Split action](https://ui.dots.to/#buttons/split).
 - In [Application UI](https://ui.dots.to/#applications), compare 16 examples per collection. Try the [responsive masthead](https://ui.dots.to/#navigation/studio-nav) at 375 pixels, change a [lamp finish](https://ui.dots.to/#ecommerce/lamp-color), open a [session timeout prompt](https://ui.dots.to/#authentication/timeout-dialog) or switch the [sales chart](https://ui.dots.to/#dashboards/sales-view) between week and month. Authentication and checkout are local UI demonstrations. They use sample data, send no email and create no sessions or orders.
 - [Page sections](https://ui.dots.to/#blocks) have dedicated galleries. In [Hero sections](https://ui.dots.to/#heroes), switch to Grid to compare designs. In Gallery, the device controls narrow the preview to 640 or 375 pixels when space permits. The expanded preview also offers fixed widths on small screens.
 - The header theme switch updates the directory, gallery, grid, search, saved items, motion and playground previews. The choice is saved locally. In the expanded preview, choose **Site theme**, **Light (original)**, **Dark** or **Inverted**. Copied examples respond to your site’s theme independently of the preview palette. On browsers without CSS `light-dark()`, embedded examples retain their original colors.
 - Choose Code and select a format to inspect or copy it. Returning to Preview restores the original web source. Open the expanded preview for dependencies and installation notes.
+- Select **Customize** in a gallery or expanded preview. Adjust colors, typography, spacing, corners and shadows. Edit the principal label or icon where available. Motion examples support duration and easing. Check the result in both themes, particularly contrast and long labels. Each control applies to matching parts of the example. Runtime status messages may replace labels.
+- Use **Design** or **Save as library defaults** for a reusable style on this device. Saving replaces previous styling overrides. Text and icon drafts survive navigation until reload. Reset an example to the saved defaults, or clear defaults across the library. Standalone Playground presets have their own controls. Their Library ink option darkens pale saved colors for legibility on tinted surfaces.
 - States compares representative designs. Playground lets you adjust the label, size, color and corners of a standalone control. Copy HTML, Blade-compatible markup, a React component or a scoped Vue template. Add your own event handlers and application data. The presets are styling examples, separate from the complete recipes.
 - In [Motion](https://ui.dots.to/#motion), filter by engine and replay examples. Drag a CSS timeline to inspect a frame. Button effects run on replay. The system reduced-motion preference takes priority over playback.
 - Use [All examples](https://ui.dots.to/#all) to browse the full grid.
@@ -42,7 +44,7 @@ Categories narrow the collection. Within each checkbox group selections are alte
 
 For HTML and vanilla JS, paste the default snippet into an existing page. Styles use CSS `@scope` and JavaScript queries target the example wrapper. Keep the wrapper and use a modern browser with `@scope` and `light-dark()` support. Scripts run when the HTML is parsed. Place examples containing their own form outside any existing form. If you reuse markup, keep HTML IDs and form names unique. For a standalone demo, choose **Full page** and save as index.html.
 
-The component inherits CSS `color-scheme`. The nearest `.dark`, `.light`, `data-theme="dark|light"` or `data-bs-theme="dark|light"` marker takes precedence. Change the marker in place to update mounted controls. No catalog theme setting is copied. If you use custom names, set the scheme on a parent in your own CSS.
+The component inherits CSS `color-scheme`. The nearest `.dark`, `.light`, `data-theme="dark|light"` or `data-bs-theme="dark|light"` marker takes precedence. Change the marker in place to update mounted controls. Auto is the default. Choose a fixed theme under Customize only if you intend to override host preferences. If you use custom names, set the scheme on a parent in your own CSS.
 
 ```css
 [data-skin="midnight"] { color-scheme: dark; }
@@ -51,13 +53,19 @@ The component inherits CSS `color-scheme`. The nearest `.dark`, `.light`, `data-
 
 Standalone documents default to the system preference. Set the theme inside the document for iframes, since parent selectors do not cross document boundaries. Older browsers without `light-dark()` keep the original palette in Full page.
 
- If a module uses a named engine, install that version and serve the file with Vite. TypeScript generates a document from a local package. React and Vue copies include theme styles around the original unstyled adapters. Blade needs the registered view namespace. Livewire needs the provider and server class. See the appropriate repository for the full setup.
+If a module uses a named engine, install the version shown in the dialog and serve the file with Vite. TypeScript generates a document from a local package or provides a standalone document string for content and script edits.
+
+All 400 examples include these standalone options.
+
+- **Tailwind** combines static v4 layout utilities with scoped CSS for theming, states and artwork. Include the HTML in your source scan. Use the utilities layer without Preflight for closest parity with the previews.
+- **React** exports a React 19 JSX component. Save as `Example.jsx` and import its default export. **Vue** exports a Vue 3 single-file component. Save as `Example.vue`. Both use scoped CSS, native markup and a mixture of state and lifecycle-managed browser behavior. Use a client build for interactive recipes. The copy tests use React 19.3.1, Vue 3.5.48 and Tailwind 4.3.0. They compile and mount each React and Vue example and exercise selected interactions. SSR and repeated instances with fixed IDs are outside this test matrix.
+- **React binding** and **Vue binding** retain the original independent package examples for disclosure and bookmarking. Package bindings and server views keep their own styles. Blade needs the registered view namespace. Livewire needs the provider and server class. See the appropriate repository for the full setup.
 
 - [catalog](https://github.com/webmotionlab/catalog) — An interactive workshop for discovering, testing and copying WebMotionLab examples.
 - [laravel](https://github.com/webmotionlab/laravel) — Blade disclosure and a session-backed Livewire preference form.
 - [bindings](https://github.com/webmotionlab/bindings) — Independent React and Vue packages for disclosure, bookmarks and press feedback.
 - [motion](https://github.com/webmotionlab/motion) — 63 motion recipes for CSS, SVG, Web Animations, Motion, Anime.js and GSAP.
-- [elements](https://github.com/webmotionlab/elements) — 265 portable controls, effects and page blocks with typed document generation.
+- [elements](https://github.com/webmotionlab/elements) — 337 portable controls, effects and page blocks with typed document generation.
 
 ## Maintaining the workshop
 
