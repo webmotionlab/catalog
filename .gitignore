@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+dist/
+evidence/
+public/engines/
+vendor/
+.phpunit*
+*.tgz
+*.zip
+.env
+.env.*
