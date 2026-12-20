@@ -705,14 +705,30 @@ try {
   const orbitBody = page.frameLocator("[data-id=orbit] iframe").locator("body")
   const original = await paint(orbitBody)
   await page.click("#theme")
+  const dot = page
+    .frameLocator("[data-id=orbit] iframe")
+    .locator(".orbit i")
+    .first()
+  assert.equal(
+    await dot.evaluate((el) => getComputedStyle(el, "::after").backgroundColor),
+    "rgb(173, 153, 255)",
+  )
   assert.notEqual(await paint(orbitBody), original)
   assert.equal(await page.inputValue("[data-id=orbit] .transport input"), "50")
   await reloadFrame("[data-id=orbit] iframe", () =>
     page.click("#options .outline"),
   )
   assert.notEqual(await paint(orbitBody), original)
-  await page.click("#theme")
   await page.click("#options button:text-is('CSS')")
+  const arc = page.frameLocator("[data-id=arc] iframe").locator("main i")
+  assert.deepEqual(
+    await arc.evaluate((el) => [
+      getComputedStyle(el).borderTopColor,
+      getComputedStyle(el).borderRightColor,
+    ]),
+    ["rgb(157, 242, 201)", "rgb(71, 73, 100)"],
+  )
+  await page.click("#theme")
   assert.equal(
     await page.locator(".transport").count(),
     records.filter((r) => r.category === "Motion" && r.tech === "HTML/CSS")

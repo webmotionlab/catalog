@@ -73,6 +73,7 @@ export function watchFrame(frame) {
 // Preserve color-coded artwork and data marks. Text over light artwork
 // needs dark ink even when the canvas itself switches to dark.
 const artwork = {
+  arc: "main i",
   "sales-view": ".bars i",
   "pin-action": "button::after",
   "spend-plan": "main div",
@@ -93,6 +94,8 @@ const radioFocus =
   "label:focus-within{outline-color:#c9caff}" +
   "html[data-night] label:has(:checked){box-shadow:inset 0 0 0 2px #c9caff;text-decoration:underline}"
 const details = {
+  orbit:
+    ".orbit i:not(:nth-child(2))::after{background:#ad99ff}html[data-night] .orbit::before{background:#927aff}",
   chart: "span:nth-child(6)::before{background:#bcc7ff}",
   "storage-report": "main{--video-color:#54dabb}",
   tabs: radioFocus,
