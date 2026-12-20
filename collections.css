@@ -392,6 +392,7 @@
   background: #fff;
   min-height: 152px;
 }
+.applications .demo iframe,
 .blocks .demo iframe {
   min-height: 248px;
 }
@@ -942,6 +943,7 @@ button:disabled {
     display: none;
   }
 }
+.application .scene iframe,
 .card[data-topic="heroes"] .scene iframe,
 .card[data-topic="workspaces"] .scene iframe,
 .card[data-topic="marketing"] .scene iframe,
@@ -958,6 +960,7 @@ button:disabled {
     transform: scale(0.294118);
   }
 }
+.results .card.application .scene iframe,
 .results
   .card:is(
     [data-topic="heroes"],
@@ -971,6 +974,7 @@ button:disabled {
   transform: scale(0.25);
 }
 @media (max-width: 660px) {
+  .results .card.application .scene iframe,
   .results
     .card:is(
       [data-topic="heroes"],
@@ -982,5 +986,28 @@ button:disabled {
     width: 500%;
     height: 500%;
     transform: scale(0.2);
+  }
+}
+.application-thumb {
+  container-type: inline-size;
+}
+.application-thumb iframe {
+  width: 200%;
+  height: 200%;
+  transform-origin: top left;
+  transform: scale(0.5);
+}
+@container (max-width: 248px) {
+  .application-thumb iframe {
+    width: 275%;
+    height: 275%;
+    transform: scale(0.363636);
+  }
+}
+@container (max-width: 185px) {
+  .application-thumb iframe {
+    width: 400%;
+    height: 400%;
+    transform: scale(0.25);
   }
 }

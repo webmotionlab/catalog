@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added Application UI with 16 examples each for Navigation, Ecommerce, Authentication and Dashboards. All 264 previous examples keep their original links.
+
 Added 192 examples and organized all 264 into 53 groups. Each category opens with highlights. Collection filters, grouped jump menus, multiword search and deferred grid previews make larger collections easier to browse.
 
 Added a persistent collection index and grouped category pages. Component and page-section galleries now support direct example links, inline source formats and responsive previews. Page sections retain a compact grid view.

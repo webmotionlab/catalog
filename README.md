@@ -1,6 +1,6 @@
 # WebMotionLab / catalog
 
-A local workshop for developers comparing ways to build the same interface. [Browse 264 working examples](https://ui.dots.to/#all). Preview a state, check its dependencies and copy the implementation you need.
+A local workshop for developers comparing ways to build the same interface. [Browse 328 working examples](https://ui.dots.to/#all). Preview a state, check its dependencies and copy the implementation you need.
 
 ![Desktop library](docs/library.png)
 
@@ -9,13 +9,15 @@ A local workshop for developers comparing ways to build the same interface. [Bro
 | Category | Topics |
 | --- | --- |
 | [Components](https://ui.dots.to/#components) | [Buttons](https://ui.dots.to/#buttons) · [Form fields](https://ui.dots.to/#inputs) · [Actions & dialogs](https://ui.dots.to/#actions) · [Data & details](https://ui.dots.to/#data) |
+| [Application UI](https://ui.dots.to/#applications) | [Navigation](https://ui.dots.to/#navigation) · [Ecommerce](https://ui.dots.to/#ecommerce) · [Authentication](https://ui.dots.to/#authentication) · [Dashboards](https://ui.dots.to/#dashboards) |
 | [Page sections](https://ui.dots.to/#blocks) | [Hero sections](https://ui.dots.to/#heroes) · [Events & pricing](https://ui.dots.to/#marketing) · [App layouts](https://ui.dots.to/#workspaces) · [Footers](https://ui.dots.to/#footers) |
 | [Motion](https://ui.dots.to/#motion) | [Loaders & progress](https://ui.dots.to/#loading) · [Text & reveals](https://ui.dots.to/#reveals) · [Button feedback](https://ui.dots.to/#gestures) · [Transitions](https://ui.dots.to/#transitions) |
 | [Visual effects](https://ui.dots.to/#effects) | [Light & glow](https://ui.dots.to/#lighting) · [Frames & textures](https://ui.dots.to/#surfaces) · [Audio & imagery](https://ui.dots.to/#media) · [Backgrounds](https://ui.dots.to/#patterns) |
 
-Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse on smaller screens. Each of the 16 collections has three or four groups, with 53 groups in total. Open a category for highlights or select **All examples** to see everything in it. Search across names, descriptions and groups. Try “seat pricing” or “image treatments”. Filters apply to examples, including search results. Bookmarks, preferences and queries stay in your browser.
+Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse on smaller screens. Each of the 20 collections has three or four groups, with 69 groups in total. Open a category for highlights or select **All examples** to see everything in it. Search across names, descriptions and groups. Try “seat pricing” or “image treatments”. Filters apply to examples, including search results. Bookmarks, preferences and queries stay in your browser.
 
 - Compare live examples in [Buttons](https://ui.dots.to/#buttons) or [Form fields](https://ui.dots.to/#inputs). Use **On this page** to jump to a specific example. The address bar updates to a shareable link such as [Split action](https://ui.dots.to/#buttons/split).
+- In [Application UI](https://ui.dots.to/#applications), compare 16 examples per collection. Try the [responsive masthead](https://ui.dots.to/#navigation/studio-nav) at 375 pixels, change a [lamp finish](https://ui.dots.to/#ecommerce/lamp-color), open a [session timeout prompt](https://ui.dots.to/#authentication/timeout-dialog) or switch the [sales chart](https://ui.dots.to/#dashboards/sales-view) between week and month. Authentication and checkout are local UI demonstrations. They use sample data, send no email and create no sessions or orders.
 - [Page sections](https://ui.dots.to/#blocks) have dedicated galleries. In [Hero sections](https://ui.dots.to/#heroes), switch to Grid to compare designs. In Gallery, the device controls narrow the preview to 640 or 375 pixels when space permits. The expanded preview also offers fixed widths on small screens.
 - Choose Code and select a format to inspect or copy it. Returning to Preview restores the original web source. Open the expanded preview for dependencies and installation notes.
 - States compares representative designs. Playground lets you adjust the label, size, color and corners of a standalone control. Copy HTML, Blade-compatible markup, a React component or a scoped Vue template. Add your own event handlers and application data. The presets are styling examples, separate from the complete recipes.
@@ -41,7 +43,7 @@ For HTML and vanilla JS, paste the complete document into index.html. If a modul
 - [laravel](https://github.com/webmotionlab/laravel) — Blade disclosure and a session-backed Livewire preference form.
 - [bindings](https://github.com/webmotionlab/bindings) — Independent React and Vue packages for disclosure, bookmarks and press feedback.
 - [motion](https://github.com/webmotionlab/motion) — 63 motion recipes for CSS, SVG, Web Animations, Motion, Anime.js and GSAP.
-- [elements](https://github.com/webmotionlab/elements) — 201 portable controls, effects and page blocks with typed document generation.
+- [elements](https://github.com/webmotionlab/elements) — 265 portable controls, effects and page blocks with typed document generation.
 
 ## Maintaining the workshop
 

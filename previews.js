@@ -49,6 +49,8 @@ export function tile(topic, record, count) {
   const image = document.createElement("div")
   image.setAttribute("aria-hidden", "true")
   image.className = "thumb thumb-" + topic.id
+  if (record.section.id === "applications")
+    image.classList.add("application-thumb")
   if (thumbs[topic.id]) image.innerHTML = thumbs[topic.id]
   else image.append(specimen(record))
   const name = document.createElement("strong")

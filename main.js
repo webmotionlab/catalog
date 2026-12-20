@@ -15,6 +15,7 @@ const paths = {
   Components: "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5m-9 5v10",
   Motion: "M4 5l8 7-8 7m9-14 8 7-8 7",
   Effects: "M9 4Q10 12 17 13Q10 14 9 22Q8 14 1 13Q8 12 9 4ZM19 2v7M15.5 5.5h7",
+  Applications: "M3 4h18v16H3z M3 9h18 M9 9v11",
   Blocks: "M3 3h18v7H3zM3 14h6v7H3zM13 14h8v7h-8z",
   Saved: "M5 4Q5 3 7 3H17Q19 3 19 5V22L12 17L5 22Z",
   search: "M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6",
@@ -351,6 +352,16 @@ const descriptions = {
     "Interactive controls, form fields and data displays for application interfaces.",
   blocks:
     "Complete sections for landing pages, stores and application layouts.",
+  applications:
+    "Explore navigation, shopping, sign-in and reporting with local examples and sample data.",
+  navigation:
+    "Guide visitors through sites, workspaces, long pages and multi-step tasks.",
+  ecommerce:
+    "Compare products, configure a purchase and preview checkout or returns. No orders are placed.",
+  authentication:
+    "Explore sign-in and recovery screens with sample data. These UI demos do not authenticate users or send messages.",
+  dashboards:
+    "Explore sales, operations, project status and usage with sample datasets.",
   effects:
     "Lighting, textures, media treatments and backgrounds made with CSS and SVG.",
   motion: "Replay a sequence or drag a CSS timeline to inspect a single frame.",
@@ -376,6 +387,10 @@ const picks = {
   marketing: ["seat-price", "pass"],
   workspaces: ["asset-list", "ship"],
   footers: ["portfolio-footer", "support-footer"],
+  navigation: ["studio-nav", "rail-nav"],
+  ecommerce: ["lamp-color", "shipping-meter"],
+  authentication: ["demo-login", "device-prompt"],
+  dashboards: ["sales-view", "support-board"],
   loading: ["orbit", "ring-fill", "complete"],
   reveals: ["tracking", "underline", "trace"],
   gestures: ["send-fly", "bell-ring", "bounce"],
@@ -424,7 +439,7 @@ function bar(dest, parent) {
       tab = v
     })
   }
-  if (parent?.id === "blocks") {
+  if (parent?.wide) {
     choices(root, ["Gallery", "Grid"], tab, (v) => {
       tab = v
     })
@@ -667,10 +682,10 @@ function draw() {
     return
   }
   const live =
-    !query && tab === "Gallery" && ["components", "blocks"].includes(parent?.id)
+    !query && tab === "Gallery" && (parent?.id === "components" || parent?.wide)
   const cards = document.createElement("div")
   cards.className = live ? "gallery" : "cards"
-  if (!query && family.id === "blocks") cards.classList.add("large")
+  if (!query && family.wide) cards.classList.add("large")
   if (live) {
     const index = document.createElement("div")
     index.className = "anchors"
@@ -804,7 +819,7 @@ function example(r) {
   row.dataset.id = r.id
   row.className = "example"
   const find = (s) => row.querySelector(s)
-  const block = r.section.id === "blocks"
+  const block = r.section.wide
   const sizes = [
     ["desktop", "Full width", "100%"],
     ["tablet", "Tablet", "640px"],
@@ -936,6 +951,7 @@ function card(r, motion) {
   a.className = "card"
   a.dataset.id = r.id
   a.dataset.topic = r.topic.id
+  if (r.section.id === "applications") a.classList.add("application")
   a.innerHTML =
     '<div class="scene" style="background:' +
     r.color +
@@ -1092,7 +1108,7 @@ function show(r, focusCode = false, inlineFormat) {
 $("guide").onclick = () => {
   $("modal-title").textContent = "Using the library"
   $("detail").innerHTML =
-    `<p>Choose a collection in the sidebar or Browse menu. All examples opens the full grid. Use the link next to an example title to share it. Preview width buttons simulate narrower screens. Open the expanded preview for setup requirements. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
+    `<p>Choose a collection in the sidebar or Browse menu. All examples opens the full grid. Use the link next to an example title to share it. Preview width buttons simulate narrower screens. Open the expanded preview for setup requirements. Application UI includes local navigation, store, account and dashboard demos. These use sample data. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
  <h3>From preview to project</h3><ol><li>Choose HTML/CSS or JavaScript. Copy the full document and open it locally. Examples with a named engine use a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Use the disclosure or bookmark for React and Vue. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
  <h3>Install, update and contribute</h3>${["elements", "motion", "bindings", "laravel", "catalog"].map((x) => '<p><a href="' + git + x + '">' + x + " ↗</a></p>").join("")}`
   $("modal").showModal()

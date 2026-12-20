@@ -101,7 +101,126 @@ export const sections = [
     ],
   },
   {
+    id: "applications",
+    category: "Applications",
+    title: "Application UI",
+    wide: true,
+    topics: [
+      {
+        id: "navigation",
+        title: "Navigation",
+        groups: {
+          "Site menus": [
+            "studio-nav",
+            "topic-flyout",
+            "section-strip",
+            "region-nav",
+          ],
+          Workspace: ["rail-nav", "folder-nav", "space-picker", "quick-find"],
+          Wayfinding: [
+            "crumb-trail",
+            "jump-list",
+            "letter-index",
+            "history-stack",
+          ],
+          "Paging & steps": ["pager", "load-next", "chapter-nav", "step-trail"],
+        },
+      },
+      {
+        id: "ecommerce",
+        title: "Ecommerce",
+        groups: {
+          "Product discovery": [
+            "product-filter",
+            "product-compare",
+            "review-mix",
+            "wish-shelf",
+          ],
+          "Product options": [
+            "lamp-color",
+            "fit-picker",
+            "kit-builder",
+            "coffee-plan",
+          ],
+          "Cart & checkout": [
+            "shipping-meter",
+            "voucher-check",
+            "delivery-choice",
+            "gift-wrap",
+          ],
+          "After purchase": [
+            "parcel-path",
+            "split-order",
+            "return-picker",
+            "repeat-order",
+          ],
+        },
+      },
+      {
+        id: "authentication",
+        title: "Authentication",
+        groups: {
+          "Sign in": [
+            "demo-login",
+            "account-chooser",
+            "provider-choice",
+            "magic-mail",
+          ],
+          Registration: [
+            "join-path",
+            "team-invite",
+            "signup-terms",
+            "onboarding-name",
+          ],
+          Verification: [
+            "code-confirm",
+            "factor-picker",
+            "device-prompt",
+            "verify-steps",
+          ],
+          "Recovery & sessions": [
+            "expired-link",
+            "access-help",
+            "device-list",
+            "timeout-dialog",
+          ],
+        },
+      },
+      {
+        id: "dashboards",
+        title: "Dashboards",
+        groups: {
+          Performance: [
+            "sales-view",
+            "goal-panel",
+            "source-mix",
+            "funnel-view",
+          ],
+          Operations: [
+            "support-board",
+            "stock-alerts",
+            "service-health",
+            "dispatch-board",
+          ],
+          "Team & projects": [
+            "capacity-plan",
+            "project-health",
+            "activity-filter",
+            "focus-day",
+          ],
+          "Budget & usage": [
+            "spend-plan",
+            "storage-report",
+            "invoice-totals",
+            "api-quota",
+          ],
+        },
+      },
+    ],
+  },
+  {
     id: "blocks",
+    wide: true,
     category: "Blocks",
     title: "Page sections",
     topics: [

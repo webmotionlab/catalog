@@ -288,7 +288,7 @@ try {
     )
     assert.equal(
       await page.locator(".card").count(),
-      section.topics.length * (section.id === "blocks" ? 2 : 3),
+      section.topics.length * (section.wide ? 2 : 3),
     )
     await page.click("#options button:text-is('All examples')")
     await expectItems(section.topics.flatMap((t) => t.items))
@@ -481,6 +481,91 @@ try {
       await page.evaluate(() => navigator.clipboard.readText()),
       r.source,
     )
+    if (r.id === "studio-nav") {
+      const menu = frame.getByRole("button", { name: "Menu" })
+      await page.selectOption("#width", "320px")
+      await menu.press("Enter")
+      assert.equal(await menu.getAttribute("aria-expanded"), "true")
+      await frame.getByText("Work", { exact: true }).press("Escape")
+      assert.equal(await menu.getAttribute("aria-expanded"), "false")
+      await page.selectOption("#width", { index: 0 })
+    }
+    if (r.id === "pager") {
+      await frame.getByText("Next").press("Enter")
+      assert.equal(await frame.locator("output").textContent(), "Rain · Mist")
+      await frame.getByText("3", { exact: true }).click()
+      assert(await frame.getByText("Next").isDisabled())
+    }
+    if (r.id === "lamp-color") {
+      await frame.getByLabel("Rust").press("ArrowRight")
+      assert.equal(
+        await frame.locator("svg").evaluate((el) => getComputedStyle(el).color),
+        "rgb(23, 98, 85)",
+      )
+    }
+    if (r.id === "shipping-meter") {
+      await frame.locator("select").selectOption("4")
+      assert.equal(
+        await frame.locator("p").textContent(),
+        "Free shipping unlocked",
+      )
+      await frame.locator("select").selectOption("1")
+      assert.equal(await frame.locator("p").textContent(), "€45 to go")
+    }
+    if (r.id === "gift-wrap") {
+      const field = frame.getByLabel("Gift note")
+      const toggle = frame.getByLabel("Wrap as a gift")
+      assert(await field.isHidden())
+      await toggle.check()
+      await field.fill("Enjoy")
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "75 characters left",
+      )
+      await toggle.uncheck()
+      assert(await field.isHidden())
+      assert(await field.isDisabled())
+    }
+    if (r.id === "code-confirm") {
+      for (const [sample, result] of [
+        ["123456", "Try 234567"],
+        ["234567", "Sample matches"],
+      ]) {
+        await frame.locator("input").fill(sample)
+        await frame.locator("input").press("Enter")
+        await frame.getByText(result, { exact: true }).waitFor()
+      }
+    }
+    if (r.id === "timeout-dialog") {
+      await frame.getByText("Show timeout warning").click()
+      await page.keyboard.press("Escape")
+      await frame.getByText("Preview · Dismissed").waitFor()
+      await frame.getByText("Show timeout warning").click()
+      await frame.getByText("Stay signed in").click()
+      await frame.getByText("Preview · Extended").waitFor()
+    }
+    if (r.id === "focus-day") {
+      const agenda = frame.locator("output")
+      const monday = await agenda.innerText()
+      assert.equal(monday, "09:00 · Critique\n13:00 · Focus time")
+      await frame.getByLabel("Tuesday").check()
+      assert.match(await agenda.innerText(), /Planning\n/)
+      await frame.getByLabel("Monday").check()
+      assert.equal(await agenda.innerText(), monday)
+    }
+    if (r.id === "sales-view") {
+      await frame.locator("select").selectOption("Month")
+      assert.equal(await frame.locator("output").textContent(), "€3640")
+      assert.equal(await frame.locator(".bars div").count(), 4)
+    }
+    if (r.id === "support-board") {
+      await frame.getByLabel("Urgent only").check()
+      await frame.getByRole("button", { name: "Resolve late parcel" }).click()
+      assert.equal(
+        await frame.locator("output").textContent(),
+        "2 open · 1 shown",
+      )
+    }
     if (r.id === "seat-price") {
       await frame.locator("input").press("ArrowRight")
       assert.equal(
