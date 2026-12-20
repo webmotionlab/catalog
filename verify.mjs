@@ -87,7 +87,7 @@ try {
   await page.waitForSelector(".empty")
   await page.click("#phone a[href='#library']")
   await checkDirectory()
-  await page.click("#tabs a[href='#all']")
+  await page.click("#allLink")
   await page.locator(".meta>button:first-child").first().click()
   for (const width of [320, 600]) {
     await page.selectOption("#width", width + "px")
@@ -136,7 +136,7 @@ try {
   await checkDirectory()
   const direct = await context.newPage()
   await direct.goto(server.resolvedUrls.local[0] + "#heroes")
-  await direct.waitForSelector(".card")
+  await direct.waitForSelector(".example")
   await direct.keyboard.press("Tab")
   await direct.keyboard.press("Enter")
   assert.equal(await direct.evaluate(() => location.hash), "#heroes")
@@ -144,7 +144,70 @@ try {
     await direct.evaluate(() => document.activeElement.id),
     "heading",
   )
+  assert.equal(await direct.locator(".example").count(), ids("heroes").length)
+  await direct.click("#tabs button:text-is('Grid')")
   assert.equal(await direct.locator(".card").count(), ids("heroes").length)
+  await direct.goto(server.resolvedUrls.local[0] + "#heroes/vinyl")
+  await direct.waitForSelector("[data-id=vinyl] h2:focus")
+  await direct.click('[data-id=vinyl] [data-size="375px"]')
+  assert.equal(
+    await direct
+      .locator("[data-id=vinyl] iframe")
+      .evaluate((f) => f.clientWidth),
+    375,
+  )
+  await direct.click('[data-id=vinyl] [data-size="640px"]')
+  assert.equal(
+    await direct
+      .locator("[data-id=vinyl] iframe")
+      .evaluate((f) => f.clientWidth),
+    640,
+  )
+  await direct.click("[data-id=vinyl] .inlineCode")
+  await direct.selectOption("[data-id=vinyl] select", "TypeScript")
+  assert.match(
+    await direct.textContent("[data-id=vinyl] code"),
+    /documentFor\("vinyl"\)/,
+  )
+  await direct.click("[data-id=vinyl] .inlinePreview")
+  assert.equal(
+    await direct.textContent("[data-id=vinyl] code"),
+    records.find((r) => r.id === "vinyl").source,
+  )
+  await direct.setViewportSize({ width: 1440, height: 920 })
+  await direct.goto(server.resolvedUrls.local[0] + "#buttons/press")
+  await direct.waitForSelector("[data-id=press] h2:focus")
+  await direct.waitForSelector("[data-target=press][aria-current=location]")
+  await direct.goto(server.resolvedUrls.local[0] + "#buttons/grouped")
+  await direct.waitForSelector("[data-id=grouped] h2:focus")
+  await direct.click("#cats [href='#all']")
+  await direct.waitForSelector(".card")
+  await direct.click("#toggle")
+  await direct.check("#tech input[value='React']")
+  await direct.goBack()
+  await direct.waitForSelector("[data-id=grouped] h2:focus")
+  assert.equal(
+    await direct.locator("#filters :checked[type=checkbox]").count(),
+    0,
+  )
+  await direct.click("#toggle")
+  await direct.check("#tech input[value='React']")
+  await direct.click("a.brand")
+  await direct.waitForSelector(".tile")
+  assert.equal(await direct.locator(".tile").count(), topics.length)
+  await direct.goto(server.resolvedUrls.local[0] + "#actions/save")
+  await direct.click("[data-id=save] .inlineCode")
+  for (const name of ["Vue", "React"]) {
+    await direct.selectOption("[data-id=save] select", name)
+    await direct.click("[data-id=save] .open")
+    assert.equal(await direct.inputValue("#format"), name)
+    assert.match(await direct.textContent("#note"), new RegExp(name))
+    assert.equal(
+      await direct.textContent("#source"),
+      await direct.textContent("[data-id=save] code"),
+    )
+    await direct.click("#close")
+  }
   await direct.close()
   await page.focus("#jump")
   await page.keyboard.type("actions", { delay: 55 })
@@ -157,7 +220,7 @@ try {
   await expectItems(ids("heroes"))
   await page.click("#toggle")
   await page.check("#tech input[value='HTML/CSS']")
-  assert.equal(await page.locator(".card").count(), ids("heroes").length)
+  assert.equal(await page.locator(".example").count(), ids("heroes").length)
   await page.click("#reset")
   await page.click("#toggle")
   await page.selectOption("#jump", "library")
@@ -193,12 +256,7 @@ try {
     await page.click(".view[href='#" + section.id + "']")
     await expectItems(section.topics.flatMap((t) => t.items))
     for (const topic of section.topics) {
-      await page.click(
-        (section.id === "effects" ? "#tabs" : "#cats") +
-          " [href='#" +
-          topic.id +
-          "']",
-      )
+      await page.click("#cats" + " [href='#" + topic.id + "']")
       await page.waitForFunction(
         (title) => document.querySelector("h1").textContent === title,
         topic.title,
@@ -210,6 +268,14 @@ try {
   }
   await page.click(".tile[href='#buttons']")
   await expectItems(ids("buttons"))
+  await page.click('.anchors button[data-target="grouped"]')
+  assert.equal(await page.evaluate(() => location.hash), "#buttons/grouped")
+  await page.reload()
+  await page.waitForSelector("[data-id=grouped] h2:focus")
+  await page.fill("#query", "button")
+  await page.waitForSelector(".found")
+  assert.equal(await page.evaluate(() => scrollY), 0)
+  await page.fill("#query", "")
   await page.click("#options button:text-is('Groups')")
   await expectItems(["grouped", "split"])
   await page.click('[data-id="split"] .inlineCode')
@@ -324,7 +390,7 @@ try {
   await expectItems(["save", "disclosure"])
   await page.click("#reset")
   await page.click("#toggle")
-  await page.click("#tabs a[href='#all']")
+  await page.click("#allLink")
   await page.click('[data-id="save"] .meta button:last-child')
   await page.click("#cats [href='#saved']")
   await expectItems(["save"])

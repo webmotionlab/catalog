@@ -1,9 +1,15 @@
 @media (max-width: 870px) {
   main.wrap {
     display: block;
-    padding: 18px 0;
+    width: 92%;
+    padding: 16px 0;
+  }
+  main .collection {
+    padding: 0;
   }
   main aside {
+    height: auto;
+    border: none;
     position: static;
     padding: 0;
     margin-bottom: 15px;
@@ -27,9 +33,7 @@
   main .top {
     flex-wrap: wrap;
   }
-  main .search {
-    width: 235px;
-  }
+
   header nav {
     gap: 16px;
     height: 62px;
@@ -43,13 +47,11 @@
   }
 }
 @media (max-width: 660px) {
-  #grid .cards,
-  main #grid:has(.shelf) .cards:has(.card:nth-child(4)) {
+  #grid .cards {
     grid-template-columns: 1fr;
   }
-  main .search {
-    order: 5;
-    width: 100%;
+  .directory #intro {
+    margin-bottom: 16px;
   }
   nav .active,
   .search kbd {

@@ -15,7 +15,9 @@ A local workshop for developers comparing ways to build the same interface. [Bro
 
 Open a tile in the [directory](https://ui.dots.to) or share its link. Use Browse on smaller screens. Search groups collections and examples across the library. Filters apply to examples, including search results. Bookmarks, preferences and queries stay in your browser.
 
-- Compare live examples in [Buttons](https://ui.dots.to/#buttons) or [Form fields](https://ui.dots.to/#inputs). Open Code for the full document or use the preview dialog for additional formats.
+- Compare live examples in [Buttons](https://ui.dots.to/#buttons) or [Form fields](https://ui.dots.to/#inputs). Use **On this page** to jump to a specific example. The address bar updates to a shareable link such as [Split action](https://ui.dots.to/#buttons/split).
+- [Page sections](https://ui.dots.to/#blocks) have dedicated galleries. In [Hero sections](https://ui.dots.to/#heroes), switch to Grid to compare designs. In Gallery, the device controls narrow the preview to 640 or 375 pixels when space permits. The expanded preview also offers fixed widths on small screens.
+- Choose Code and select a format to inspect or copy it. Returning to Preview restores the original web source. Open the expanded preview for dependencies and installation notes.
 - States compares representative designs. Playground lets you adjust the label, size, color and corners of a standalone control. Copy HTML, Blade-compatible markup, a React component or a scoped Vue template. Add your own event handlers and application data. The presets are styling examples, separate from the complete recipes.
 - In [Motion](https://ui.dots.to/#motion), filter by engine and replay examples. Drag a CSS timeline to inspect a frame. Button effects run on replay. The system reduced-motion preference takes priority over playback.
 - Use [All examples](https://ui.dots.to/#all) to browse the full grid.

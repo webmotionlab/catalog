@@ -2,15 +2,6 @@
 #phone {
   display: none !important;
 }
-main.wide {
-  display: block;
-  width: min(92%, 1240px);
-}
-@media (min-width: 871px) {
-  .wide aside {
-    display: none;
-  }
-}
 #tabs:not(:empty),
 .choices,
 #options:not(:empty),
@@ -19,8 +10,7 @@ main.wide {
 .workbar,
 .codebar,
 .transport,
-.exampleBar,
-.details {
+.exampleBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -48,13 +38,10 @@ main.wide {
   color: var(--purple);
   border-color: currentColor;
 }
-.library #tabs a:last-child {
-  margin-left: auto;
-}
 .tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
+  gap: 18px;
 }
 .tile {
   display: grid;
@@ -64,8 +51,8 @@ main.wide {
   justify-items: start;
 }
 .tile > strong {
-  font-size: 16px;
-  letter-spacing: -0.35px;
+  font-size: 15px;
+  letter-spacing: -0.25px;
   margin-top: 8px;
 }
 .tile small,
@@ -81,14 +68,16 @@ main.wide {
   justify-content: center;
   align-items: center;
   gap: 6px;
-  aspect-ratio: 1.75;
+  aspect-ratio: 1.58;
   width: 100%;
-  border-radius: 12px;
+  border-radius: 9px;
   border: 1px solid var(--line);
   overflow: hidden;
-  background: #f6f7fb;
+  background:
+    radial-gradient(#dfe3ee 0.8px, transparent 1px) 50% 50%/12px 12px,
+    #f8fafc;
   color: #202031;
-  font-size: clamp(10px, 0.87vw, 13px);
+  font-size: clamp(9px, 0.8vw, 13px);
   pointer-events: none;
   color-scheme: light;
 }
@@ -99,7 +88,7 @@ main.wide {
   position: absolute;
   inset: 0;
 }
-.thumb-heroes iframe {
+.thumb iframe {
   width: 135%;
   height: 135%;
   transform: scale(0.741);
@@ -132,9 +121,14 @@ main.wide {
   border-color: #5b3bdd;
 }
 .thumb-buttons b:last-child {
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
+  display: none;
+}
+.thumb-buttons {
+  flex-direction: column;
+}
+.thumb-buttons b {
+  min-width: 9.4em;
+  text-align: center;
 }
 .thumb-inputs {
   flex-direction: column;
@@ -229,8 +223,7 @@ main.wide {
 }
 #options .choices button,
 .presets button,
-.found a,
-.inlineCode {
+.found a {
   border-radius: 7px;
   font-size: 13px;
   padding: 10px 13px;
@@ -238,13 +231,12 @@ main.wide {
 }
 #options .choices [aria-pressed="true"],
 .presets [aria-pressed="true"],
-.workbar [aria-pressed="true"],
-.inlineCode[aria-pressed="true"] {
+.workbar [aria-pressed="true"] {
   background: var(--tint);
   color: var(--purple);
 }
 .found span,
-.details button {
+.exampleTitle a:hover {
   color: var(--purple);
 }
 .cards.large {
@@ -281,67 +273,226 @@ main.wide {
   gap: 32px;
   grid-template-columns: minmax(0, 1fr);
 }
-.exampleBar {
-  gap: 5px;
+.example {
+  min-width: 0;
 }
-.exampleBar h2 {
-  flex: 1;
-  letter-spacing: -0.55px;
-  font-size: 20px;
+.exampleTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exampleTitle h2 {
   margin: 0;
-  scroll-margin-top: 16px;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+  font-weight: 625;
+}
+.exampleTitle a {
+  color: var(--dim);
+  padding: 4px;
+}
+.exampleTitle svg {
+  width: 15px;
+}
+.exampleTitle a:hover {
+  color: var(--purple);
 }
 .example p {
+  margin: 4px 0 16px;
   color: var(--dim);
-  margin: 5px 0 15px;
+  font-size: 14px;
+}
+.exampleFrame {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.exampleBar {
+  padding: 8px 12px;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--dim);
+}
+.exampleBar .inlinePreview,
+.exampleBar .inlineCode {
+  height: 34px;
+  background: transparent;
+  padding: 0 12px;
+  border-radius: 6px;
+}
+.exampleBar .inlinePreview[aria-pressed="true"],
+.exampleBar .inlineCode[aria-pressed="true"] {
+  background: var(--quiet);
+  color: var(--fg);
+}
+.exampleBar .sizes {
+  display: flex;
+  padding-right: 10px;
+  margin-right: 5px;
+  border-right: 1px solid var(--line);
+}
+.sizes .icon[aria-pressed="true"] {
+  background: var(--quiet);
+  color: var(--fg);
+}
+.sizes .icon svg {
+  fill: none;
+}
+.exampleBar select {
+  height: 34px;
+  font-size: 13px;
+}
+.quickcopy {
+  padding: 0 9px;
+  height: 34px;
+  gap: 5px;
+  border-radius: 6px;
+}
+.quickcopy:hover {
+  background: var(--quiet);
+}
+.exampleBar svg {
+  width: 16px;
+}
+.exampleFrame pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 0;
+  margin: 0;
+  max-height: 430px;
+  outline-offset: -4px;
+}
+.exampleFrame output:not(:empty) {
+  display: block;
+  font-size: 13px;
+  padding: 8px 16px;
+  color: var(--purple);
+  border-top: 1px solid var(--line);
 }
 .demo {
-  background: #f8f8fc;
   display: grid;
   place-items: center;
-  min-height: 160px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  color-scheme: light;
   grid-template-columns: minmax(0, 1fr);
+  color-scheme: light;
+  background: #fff;
+  overflow: auto;
 }
-.details {
-  margin-top: 11px;
-  font-size: 13px;
+.demo.inset {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--quiet) 0 3px,
+    var(--line) 3px 4px,
+    var(--quiet) 4px 8px
+  );
+}
+.demo iframe {
+  max-width: 100%;
+  background: #fff;
+  min-height: 152px;
+}
+.blocks .demo iframe {
+  min-height: 248px;
+}
+[data-topic="heroes"] .demo iframe {
+  min-height: 360px;
 }
 .anchors {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 13px;
 }
-.anchors select {
+.anchors button,
+.anchors strong {
   display: none;
 }
-.anchors button {
-  color: var(--dim);
-  text-align: left;
-  justify-content: start;
+.anchors select {
+  max-width: 100%;
+  font-size: 13px;
 }
-.anchors button:hover {
-  color: var(--purple);
-}
-@media (min-width: 1160px) {
+@media (min-width: 1200px) {
   .gallery:has(.anchors) {
-    grid-template-columns: minmax(0, 1fr) 175px;
+    grid-template-columns: minmax(0, 1fr) 165px;
+    column-gap: clamp(28px, 3vw, 54px);
   }
   .anchors {
+    display: flex;
+    flex-direction: column;
     grid-column: 2;
     grid-row: 1;
-    position: sticky;
-    top: 24px;
     align-self: start;
-    display: grid;
-    gap: 17px;
+    position: sticky;
+    top: 96px;
+    font-size: 13px;
+  }
+  .anchors select {
+    display: none;
+  }
+  .anchors strong {
+    display: block;
+    margin-bottom: 12px;
+  }
+  .anchors button {
+    display: flex;
+    color: var(--dim);
+    border-left: 1px solid var(--line);
+    justify-content: start;
+    padding: 7px 12px;
+    text-align: left;
+    font-weight: 450;
+  }
+  .anchors button:hover,
+  .anchors button[aria-current] {
+    color: var(--purple);
+    border-color: currentColor;
+  }
+  .anchors button[aria-current] {
+    font-weight: 600;
   }
   .example {
     grid-column: 1;
+  }
+}
+@media (max-width: 1199px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .thumb {
+    font-size: 12px;
+    aspect-ratio: 1.9;
+  }
+  .gallery {
+    gap: 26px;
+  }
+}
+@media (max-width: 990px) {
+  .sizes button[data-size="640px"] {
+    display: none;
+  }
+}
+@media (max-width: 610px) {
+  .exampleBar .sizes,
+  .quickcopy span {
+    display: none;
+  }
+  .exampleBar {
+    padding: 6px;
+    gap: 1px;
+  }
+  .exampleBar .inlineCode,
+  .exampleBar .inlinePreview {
+    padding: 0 8px;
+  }
+  .exampleBar select {
+    order: 6;
+    width: 100%;
+    margin-top: 5px;
+  }
+  .quickcopy {
+    width: 32px;
+    padding: 0;
+  }
+  .exampleTitle h2 {
+    font-size: 17px;
   }
 }
 .matrixControls label,
@@ -501,9 +652,7 @@ button:disabled {
   .tiles {
     gap: 14px;
   }
-  .thumb-buttons b:last-child {
-    display: none;
-  }
+
   .thumb section {
     padding: 0.8em;
   }
@@ -527,9 +676,7 @@ button:disabled {
   .thumb {
     font-size: 12px;
   }
-  .thumb-buttons b:last-child {
-    display: block;
-  }
+
   nav .search {
     flex: 1;
     min-width: 0;
@@ -602,16 +749,12 @@ button:disabled {
   #tabs button {
     padding: 10px 0;
   }
-  .library #tabs a:last-child {
-    margin-left: 0;
-  }
+
   .thumb {
     font-size: clamp(8px, 2.1vw, 12px);
     aspect-ratio: 1.45;
   }
-  .thumb-buttons b:last-child {
-    display: none;
-  }
+
   .thumb-inputs {
     padding: 7%;
   }
@@ -668,14 +811,31 @@ button:disabled {
   .presets h2 {
     width: 100%;
   }
-  .exampleBar h2 {
-    font-size: 17px;
+  .gallery {
+    gap: 20px;
   }
-  .anchors button,
-  .anchors strong {
+  #options .choices button {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  #options:not(:empty),
+  #tabs:not(:empty) {
+    margin-bottom: 14px;
+  }
+  .example p {
+    font-size: 13px;
+    margin: 2px 0 12px;
+  }
+  main:not(.directory) #intro,
+  #trail:not(:has(button)) {
     display: none;
   }
+  main:not(.directory) .top:has(+ #intro) {
+    margin-bottom: 8px;
+  }
   .anchors select {
+    height: 36px;
+    font-size: 13px;
     display: block;
     width: 100%;
   }

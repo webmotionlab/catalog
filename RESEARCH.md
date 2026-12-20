@@ -8,6 +8,7 @@ The organization had no repositories at discovery. No existing release, issue qu
 
 | Reference | What informed the workshop | Tradeoff chosen here |
 | --- | --- | --- |
+| [Tailwind CSS docs](https://tailwindcss.com/docs/display) and [TW Components](https://www.creative-tim.com/twcomponents/) | Grouped documentation navigation and visual category browsing | Keep a persistent collection index alongside the gallery. Use compact selectors on smaller screens and preserve framework-independent examples. |
 | [shadcn/ui](https://ui.shadcn.com/) | Source installation gives teams editing control | Offer exact source and explain update responsibility |
 | [MUI](https://mui.com/) | Neighboring examples and API documentation | Keep preview and setup together, limit options to implemented states |
 | [Chakra UI](https://chakra-ui.com/) | Token-based theming | Share shell variables while leaving scenes independent |

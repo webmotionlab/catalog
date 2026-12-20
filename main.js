@@ -4,6 +4,11 @@ import { indexLibrary, sections } from "./sections.js"
 import { records, variants } from "./library.json"
 const $ = (id) => document.getElementById(id)
 const paths = {
+  desktop: "M2 4h20v13H2zM12 17v4M8 21h8",
+  tablet: "M5 2h14v20H5zM11 19h2",
+  phone: "M7 2h10v20H7zM11 19h2",
+  expand: "M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6",
+  link: "M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2",
   copy: "M9 8h11v13H9z M5 16H3V3h11v2",
   guide: "M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h4",
   All: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
@@ -34,6 +39,11 @@ $("phone").children[1].onclick = () => {
   window.scrollTo(0, 0)
 }
 $("phone").children[3].onclick = () => $("guide").click()
+document.querySelector("kbd").textContent = /Mac|iPhone|iPad/.test(
+  navigator.platform,
+)
+  ? "⌘ K"
+  : "Ctrl K"
 $("lens").innerHTML = icon("search")
 $("theme").innerHTML = icon("moon")
 $("toggle").innerHTML = icon("filter") + "Filters"
@@ -92,7 +102,8 @@ const destinations = [
 const sorted = indexLibrary(records)
 function current() {
   return (
-    destinations.find((d) => d.id === location.hash.slice(1)) || destinations[0]
+    destinations.find((d) => d.id === location.hash.slice(1).split("/")[0]) ||
+    destinations[0]
   )
 }
 function matches(r, d) {
@@ -148,6 +159,12 @@ jump.onchange = () => {
 window.addEventListener("popstate", endTyping)
 window.addEventListener("hashchange", navigate)
 function navigate() {
+  const dest = current()
+  const anchor = location.hash.split("/")[1]
+  const target =
+    anchor && sorted.find((r) => r.topic === dest && r.id === anchor)
+  if (dest.id === "library" || (target && !matchesFilters(target)))
+    clearFilters()
   filter = kind = ""
   tab = "Gallery"
   $("query").value = ""
@@ -157,6 +174,47 @@ function navigate() {
   if (document.activeElement !== $("jump"))
     $("heading").focus({ preventScroll: true })
   window.scrollTo(0, 0)
+  followExample()
+  revealCurrent()
+}
+function revealCurrent() {
+  const active = $("cats").querySelector("[aria-current]")
+  if (active?.offsetWidth) {
+    const rail = active.closest("aside")
+    const pos = active.getBoundingClientRect(),
+      bounds = rail.getBoundingClientRect()
+    if (pos.bottom > bounds.bottom || pos.top < bounds.top)
+      rail.scrollTop += pos.top - bounds.top - 80
+  }
+}
+function followExample() {
+  const anchor = location.hash.split("/")[1]
+  if (!anchor) return
+  const row = Array.from(document.querySelectorAll(".example")).find(
+    (el) => el.dataset.id === anchor,
+  )
+  if (!row) return
+  const jump = () => {
+    if (!row.isConnected || location.hash.split("/")[1] !== anchor) return
+    row.querySelector("h2").focus({ preventScroll: true })
+    row.scrollIntoView({ block: "start" })
+    trackSection?.()
+  }
+  jump()
+  const frames = Array.from(
+    document.querySelectorAll(".example iframe"),
+  ).filter((el) => !el.dataset.ready)
+  if (frames.length)
+    Promise.all(
+      frames.map(
+        (f) =>
+          new Promise((resolve) =>
+            f.addEventListener("load", resolve, { once: true }),
+          ),
+      ),
+    ).then(() => {
+      if (document.activeElement === row.querySelector("h2")) jump()
+    })
 }
 function updateCounts() {
   const dest = current()
@@ -229,17 +287,25 @@ for (const key of Object.keys(specs(records[0]))) {
     }
   }
 }
-function reset(all = false) {
-  filter = kind = ""
+function matchesFilters(r) {
+  return Object.entries(selected).every(
+    ([k, v]) => !v.length || v.some((x) => specs(r)[k].includes(x)),
+  )
+}
+function clearFilters() {
   selected = {}
-  if (all) location.hash = "all"
-  $("query").value = ""
   document
     .querySelectorAll("#filters input[type=checkbox]")
     .forEach((i) => (i.checked = false))
   document
     .querySelectorAll("#filters select")
     .forEach((i) => (i.selectedIndex = 0))
+}
+function reset(all = false) {
+  filter = kind = ""
+  clearFilters()
+  if (all) location.hash = "all"
+  $("query").value = ""
   draw()
 }
 $("filters").insertAdjacentHTML(
@@ -252,6 +318,7 @@ $("toggle").onclick = () => {
   $("toggle").setAttribute("aria-expanded", String(!$("filters").hidden))
 }
 $("query").oninput = () => {
+  window.scrollTo(0, 0)
   kind = ""
   draw()
 }
@@ -274,7 +341,29 @@ let tab = "Gallery",
   kind = "",
   reduced = false
 const preference = matchMedia("(prefers-reduced-motion: reduce)")
-const titles = { library: "Browse library", motion: "Motion library" }
+const titles = { library: "UI library", motion: "Motion library" }
+const descriptions = {
+  library:
+    "Browse components, page sections, motion and visual effects. Preview an example and copy its source.",
+  components:
+    "Interactive controls, form fields and data displays for application interfaces.",
+  blocks:
+    "Complete sections for landing pages, stores and application layouts.",
+  effects:
+    "Lighting, textures, media treatments and backgrounds made with CSS and SVG.",
+  motion: "Replay a sequence or drag a CSS timeline to inspect a single frame.",
+  buttons:
+    "Compare button styles, sizes and interactions, or customize a button in the playground.",
+  inputs: "Explore labels, validation, selection controls and input feedback.",
+  actions:
+    "Try confirmation dialogs, toggles and actions with keyboard or pointer input.",
+  data: "Compare ways to communicate activity, progress and details.",
+  heroes:
+    "Explore responsive introductions for editorial, product and marketing pages.",
+}
+let trackSection
+window.addEventListener("scroll", () => trackSection?.(), { passive: true })
+window.addEventListener("resize", () => trackSection?.())
 const groups = {
   buttons: {
     Basic: ["primary", "secondary", "danger"],
@@ -314,21 +403,18 @@ function choices(root, options, active, select) {
 }
 function bar(dest, parent) {
   const root = $("tabs")
-  if (!parent && dest.id === "library") {
-    root.innerHTML =
-      '<a href="#library" aria-current="page">All</a>' +
-      sections
-        .map((s) => '<a href="#' + s.id + '">' + s.title + "</a>")
-        .join("") +
-      '<a href="#all">All examples ↗</a>'
-  }
   if (parent?.id === "components") {
     choices(root, ["Gallery", "States", "Playground"], tab, (v) => {
       tab = v
       filter = ""
     })
   }
-  if (dest.category || parent?.id === "effects") {
+  if (parent?.id === "blocks") {
+    choices(root, ["Gallery", "Grid"], tab, (v) => {
+      tab = v
+    })
+  }
+  if (dest.category) {
     const family = parent || dest
     root.innerHTML = [{ id: family.id, title: "All" }, ...family.topics]
       .map(
@@ -345,6 +431,7 @@ function bar(dest, parent) {
   }
 }
 function draw() {
+  trackSection = undefined
   const dest = current()
   const parent = sections.find((s) => s.topics.includes(dest))
   const query = $("query").value.trim().toLowerCase()
@@ -365,10 +452,9 @@ function draw() {
   document.documentElement.classList.toggle("cinema", motion)
   $("theme").setAttribute("aria-pressed", String(appearance))
   $("library").className =
-    "wrap " +
-    (directory || dest.id === "effects" || designing ? "wide " : "") +
-    (query ? "results" : family.id)
+    "wrap " + (directory ? "directory " : "") + (query ? "results" : family.id)
   $("library").dataset.topic = parent ? dest.id : ""
+  $("allLink").hidden = !directory
   $("toggle").hidden = designing
   if (designing) $("filters").hidden = true
   $("toggle").setAttribute("aria-expanded", String(!$("filters").hidden))
@@ -394,18 +480,22 @@ function draw() {
     ? "Search results"
     : titles[dest.id] || dest.title
   document.title = $("heading").textContent + " · WebMotionLab"
-  $("count").hidden = designing
+  $("intro").hidden = query !== "" || designing || !descriptions[dest.id]
+  $("intro").textContent = descriptions[dest.id] || ""
+  if (directory)
+    $("intro").textContent =
+      records.length +
+      " examples across " +
+      sections.flatMap((s) => s.topics).length +
+      " collections. Preview, customize and copy the source."
+  $("count").hidden = designing || directory
   if (!query) bar(dest, parent)
   if (designing) {
     if (tab === "States") matrix(root, dest.id)
     else playground(root, dest.id, copy)
     return
   }
-  const facets = sorted.filter((r) =>
-    Object.entries(selected).every(
-      ([k, v]) => !v.length || v.some((x) => specs(r)[k].includes(x)),
-    ),
-  )
+  const facets = sorted.filter(matchesFilters)
   let results = facets.filter((r) =>
     globalSearch
       ? [
@@ -528,16 +618,17 @@ function draw() {
     root.querySelector("button").onclick = () => reset(true)
     return
   }
-  const live = !query && parent?.id === "components"
+  const live =
+    !query && tab === "Gallery" && ["components", "blocks"].includes(parent?.id)
   const cards = document.createElement("div")
   cards.className = live ? "gallery" : "cards"
   if (!query && family.id === "blocks") cards.classList.add("large")
-  if (live && dest.id === "inputs") {
+  if (live) {
     const index = document.createElement("div")
     index.className = "anchors"
     index.innerHTML = "<strong>On this page</strong>"
     const picker = document.createElement("select")
-    picker.setAttribute("aria-label", "Jump to form example")
+    picker.setAttribute("aria-label", "Jump to example")
     picker.add(new Option("On this page…", ""))
     picker.onchange = () => {
       if (!picker.value) return
@@ -547,55 +638,135 @@ function draw() {
     }
     index.append(picker)
     function jumpTo(id) {
-      const title = cards.querySelector('[data-id="' + id + '"] h2')
-      title.focus({ preventScroll: true })
-      title.scrollIntoView({ block: "start" })
+      const hash = "#" + dest.id + "/" + id
+      if (location.hash !== hash) history.pushState(null, "", hash)
+      followExample()
     }
     results.forEach((r) => {
       picker.add(new Option(r.title, r.id))
       const button = document.createElement("button")
       button.textContent = r.title
+      button.dataset.target = r.id
       button.onclick = () => jumpTo(r.id)
       index.append(button)
     })
     cards.append(index)
   }
+  let lastTopic
   for (const r of results) {
+    if (!query && dest.category && r.topic !== lastTopic) {
+      lastTopic = r.topic
+      const title = document.createElement("h2")
+      title.className = "subheading"
+      title.innerHTML =
+        '<a href="#' + r.topic.id + '">' + r.topic.title + " <span>→</span></a>"
+      cards.append(title)
+    }
     const el = live ? example(r) : card(r)
     if (motion) motionPlayer(el, r, still)
     cards.append(el)
   }
   root.append(cards)
+  if (live) {
+    const anchors = cards.querySelectorAll(".anchors button")
+    const mark = (id) =>
+      anchors.forEach((el) => {
+        if (el.dataset.target === id)
+          el.setAttribute("aria-current", "location")
+        else el.removeAttribute("aria-current")
+      })
+    const rows = [...cards.querySelectorAll(".example")]
+    let active
+    trackSection = () => {
+      if (!anchors[0]?.offsetWidth) return
+      const end =
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+      const focus = cards.querySelector(".exampleTitle h2:focus")
+      const bounds = focus?.getBoundingClientRect()
+      const focused = bounds && bounds.top >= 65 && bounds.bottom <= innerHeight
+      const row = focused
+        ? focus.closest(".example")
+        : end && scrollY > 0
+          ? rows.at(-1)
+          : rows.find((el) => el.getBoundingClientRect().bottom > 100) ||
+            rows[0]
+      if (active !== row) {
+        active = row
+        mark(row.dataset.id)
+      }
+    }
+    trackSection()
+  }
+}
+function sourceFor(r, format) {
+  if (format === "TypeScript") {
+    const lib = r.category === "Motion" ? "motion" : "elements"
+    return (
+      'import { documentFor } from "@webmotionlab/' +
+      lib +
+      '"\nconst html: string = documentFor("' +
+      r.id +
+      '")'
+    )
+  }
+  return variants[format] || r.source
 }
 function example(r) {
   const row = document.createElement("article")
   row.dataset.id = r.id
   row.className = "example"
-  row.innerHTML =
-    '<div class="exampleBar"><h2 tabindex="-1">' +
-    r.title +
-    '</h2><button class="inlineCode" aria-pressed="false">Code</button><button class="icon quickcopy" aria-label="Copy ' +
-    r.title +
-    '">' +
-    icon("copy") +
-    '</button><button class="icon save" aria-label="Save ' +
-    r.title +
-    '">' +
-    icon("Saved") +
-    "</button></div><p>" +
-    r.description +
-    '</p><div class="demo"></div><pre hidden tabindex="0"><code></code></pre><div class="details"><button>Open preview &amp; source ↗</button><output></output></div>'
   const find = (s) => row.querySelector(s)
+  const block = r.section.id === "blocks"
+  const sizes = [
+    ["desktop", "Full width", "100%"],
+    ["tablet", "Tablet", "640px"],
+    ["phone", "Phone", "375px"],
+  ]
+  const formats = [r.tech, ...r.formats, "TypeScript"]
+  row.innerHTML = `
+ <div class="exampleTitle"><h2 tabindex="-1">${r.title}</h2><a class="permalink" href="#${r.topic.id}/${r.id}" title="Link to ${r.title}" aria-label="Link to ${r.title}">${icon("link")}</a></div>
+ <p>${r.description}</p>
+ <div class="exampleFrame">
+ <div class="exampleBar">
+  <button class="inlinePreview" aria-pressed="true">Preview</button>
+  <button class="inlineCode" aria-pressed="false">Code</button>
+  <span class="grow"></span>
+  <div class="sizes" role="group" aria-label="Preview width">
+    ${sizes.map(([pic, name, width], i) => '<button class="icon" data-size="' + width + '" aria-label="' + name + '" title="' + name + '" aria-pressed="' + (i === 0) + '">' + icon(pic) + "</button>").join("")}
+  </div>
+  <select hidden aria-label="Code format">${formats.map((v) => "<option>" + v + "</option>").join("")}</select>
+  <button class="icon open" title="Preview and installation" aria-label="Open ${r.title} and installation details">${icon("expand")}</button>
+  <button class="icon save" title="Save example" aria-label="Save ${r.title}">${icon("Saved")}</button>
+  <button class="quickcopy" title="Copy code" aria-label="Copy ${r.title}">${icon("copy")}<span>Copy</span></button>
+ </div>
+ <div class="demo"></div><pre hidden tabindex="0"><code></code></pre>
+ <output></output>
+ </div>`
+  row.setAttribute("aria-label", r.title)
   const frame = specimen(r, true)
   frame.onload = () => {
     const doc = frame.contentDocument
-    const minimum = doc.querySelector("dialog") ? 230 : 138
+    if (!doc?.body) return
+    const minimum = block
+      ? r.topic.id === "heroes"
+        ? 360
+        : 248
+      : doc.querySelector("dialog")
+        ? 230
+        : 152
     const resize = () => {
       frame.style.height = Math.max(minimum, doc.body.scrollHeight) + "px"
     }
     doc.body.style.minHeight = minimum + "px"
-    doc.body.style.paddingBlock = "18px"
-    doc.body.style.background = "transparent"
+    if (!block) {
+      doc.body.style.paddingBlock = "18px"
+      doc.body.style.background = "transparent"
+    }
+    // Resolve viewport-height heroes against a stable height while the iframe grows.
+    if (r.topic.id === "heroes")
+      doc
+        .querySelector("body > header")
+        ?.style.setProperty("min-height", minimum + "px")
     const observer = new frame.contentWindow.ResizeObserver(resize)
     observer.observe(doc.body)
     frame.contentWindow.addEventListener(
@@ -604,22 +775,57 @@ function example(r) {
       { once: true },
     )
     resize()
+    frame.dataset.ready = "true"
   }
   find(".demo").append(frame)
-  find("code").textContent = r.source
-  const toggle = find(".inlineCode")
+  const format = find("select"),
+    source = find("code"),
+    output = find("output")
+  function updateSource() {
+    source.textContent = sourceFor(r, format.value)
+    output.textContent = ""
+  }
+  format.onchange = updateSource
+  updateSource()
+  const modes = [find(".inlinePreview"), find(".inlineCode")]
   function view(code) {
     find("pre").hidden = !code
+    format.hidden = !code
     find(".demo").hidden = code
-    toggle.textContent = code ? "Preview" : "Code"
-    toggle.setAttribute("aria-pressed", String(code))
+    find(".sizes").hidden = code
+    modes.forEach((b, i) =>
+      b.setAttribute("aria-pressed", String(Boolean(i) === code)),
+    )
+    output.textContent = ""
+    if (!code) {
+      format.selectedIndex = 0
+      updateSource()
+    }
   }
-  toggle.onclick = () => view(find("pre").hidden)
+  modes.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        if (b.getAttribute("aria-pressed") === "false") view(Boolean(i))
+      }),
+  )
+  const devices = row.querySelectorAll("[data-size]")
+  for (const button of devices)
+    button.onclick = () => {
+      frame.style.width = button.dataset.size
+      find(".demo").classList.toggle("inset", button !== devices[0])
+      for (const other of devices)
+        other.setAttribute("aria-pressed", String(other === button))
+    }
   find(".quickcopy").onclick = async () => {
-    await copy(find(".quickcopy"), find("code"), find("output"))
-    if (!find("pre").hidden) view(true)
+    await copy(find(".quickcopy"), source, output)
+    if (!find("pre").hidden && !find(".demo").hidden) {
+      const message = output.textContent
+      view(true)
+      output.textContent = message
+    }
   }
-  find(".details button").onclick = () => show(r)
+  find(".open").onclick = () =>
+    show(r, !format.hidden, format.hidden ? undefined : format.value)
   connectSave(find(".save"), r)
   return row
 }
@@ -695,7 +901,7 @@ $("modal").onclose = () => {
 }
 const git = "https://github.com/webmotionlab/"
 const versions = { motion: "12.43.0", gsap: "3.15.1", animejs: "4.5.0" }
-function show(r, focusCode = false) {
+function show(r, focusCode = false, inlineFormat) {
   $("modal-title").textContent = r.title
   const options = [r.tech, ...r.formats, "TypeScript"]
   $("detail").innerHTML = `<p>${r.description}</p>
@@ -731,15 +937,7 @@ function show(r, focusCode = false) {
         ? "bindings"
         : "laravel"
     $("origin").href = git + repo
-    $("source").textContent =
-      variants[v] ||
-      (v === "TypeScript"
-        ? 'import { documentFor } from "@webmotionlab/' +
-          lib +
-          '"\nconst html: string = documentFor("' +
-          r.id +
-          '")'
-        : r.source)
+    $("source").textContent = sourceFor(r, v)
     $("note").textContent =
       {
         React:
@@ -767,7 +965,9 @@ function show(r, focusCode = false) {
   }
   $("format").onchange = format
   $("format").value =
-    selected.Technology?.find((x) => options.includes(x)) || r.tech
+    inlineFormat ||
+    selected.Technology?.find((x) => options.includes(x)) ||
+    r.tech
   format()
   $("copy").onclick = async () => {
     const out = $("feedback"),
@@ -800,9 +1000,11 @@ function show(r, focusCode = false) {
 $("guide").onclick = () => {
   $("modal-title").textContent = "Using the library"
   $("detail").innerHTML =
-    `<p>Choose a collection on the directory or select All examples for the full grid. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
+    `<p>Choose a collection in the sidebar or Browse menu. All examples opens the full grid. Use the link next to an example title to share it. Preview width buttons simulate narrower screens. Open the expanded preview for setup requirements. Components include live galleries, state comparisons and a playground. Search across the whole library from any page. Choose a section to share its link. Open a sample to play with it. Restart restores the initial state. Bookmark examples in this browser, or press Ctrl+K or ⌘K to search.</p>
  <h3>From preview to project</h3><ol><li>Choose HTML/CSS or JavaScript. Copy the full document and open it locally. Examples with a named engine use a module bundler.</li><li>For TypeScript, build a document with the recipe package. Render it in an isolated frame to keep the sample styles local.</li><li>Use the disclosure or bookmark for React and Vue. Blade provides disclosure. The digest form includes a Livewire implementation.</li></ol>
  <h3>Install, update and contribute</h3>${["elements", "motion", "bindings", "laravel", "catalog"].map((x) => '<p><a href="' + git + x + '">' + x + " ↗</a></p>").join("")}`
   $("modal").showModal()
 }
 draw()
+revealCurrent()
+followExample()
