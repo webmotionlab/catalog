@@ -706,7 +706,7 @@ try {
     })
   const clip = await page
     .frameLocator("[data-id=wipe] iframe")
-    .locator("body>div")
+    .locator("main > div")
     .evaluate((el) => getComputedStyle(el).clipPath)
   const inset = Number(clip.match(/([\d.]+)%/)?.[1])
   assert(inset > 0 && inset < 100, "Expected a partial wipe, got " + clip)
@@ -888,6 +888,32 @@ try {
             ).length,
         )
       assert.equal(targets, r.group === "Command tiles" ? 3 : 2)
+    }
+    if (["Stage selector", "Step navigation"].includes(r.group)) {
+      if (r.group === "Stage selector")
+        await frame.locator("select").selectOption({ index: 1 })
+      else await frame.locator("button").last().click()
+      assert.deepEqual(
+        await frame.locator(".route li").evaluateAll((items) =>
+          items.map((item) => item.getAttribute("aria-current")),
+        ),
+        [null, "step", null],
+        r.id,
+      )
+    }
+    if (r.group === "Title check") {
+      const field = frame.locator("input")
+      await field.fill("A")
+      assert.equal(await field.getAttribute("aria-invalid"), "true")
+      await field.fill("ABC")
+      assert.equal(await field.getAttribute("aria-invalid"), "false")
+    }
+    if (r.group === "Allocation model") {
+      await frame.locator('input[type="range"]').press("End")
+      assert.ok(
+        await frame.locator("progress").evaluate((p) => p.value === p.max),
+        r.id,
+      )
     }
     if (r.project && !/@keyframes|transition:|\.animate\(/.test(r.source)) {
       // Static and live snapshots are checked for every collection above.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh the collection previews and exercise step changes, title validation and allocation limits in the browser.
+
 Updated 55 examples and added browser checks for narrow layouts, navigation links, optional fields, delivery thresholds and live text previews.
 
 Added category shortcuts and project filters. The catalog loads example source by collection. The 600 additional examples cover 100 pattern groups in six contexts each.
