@@ -458,8 +458,7 @@ export function designPanel(panel, r, onChange, globalOnly = false) {
   panel.oninput = (e) => {
     const el = e.target
     if (!el.name) return
-    if (el.value) current[el.name] = el.value
-    else current[el.name] = ""
+    current[el.name] = el.value.trim()
     if (el.type !== "text") sync()
     update()
   }

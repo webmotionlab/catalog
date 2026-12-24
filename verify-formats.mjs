@@ -19,6 +19,15 @@ try {
   await page.click("[data-id=primary] .inlineTune")
   await page.click("[data-pair=Forest]")
   await page.selectOption("#tune [name=radius]", "18")
+  // Only spaces would leave the button without an accessible name.
+  await page.fill("#tune [name=label]", "   ")
+  await page.waitForFunction(() =>
+    document
+      .querySelector("#preview")
+      .contentDocument?.querySelector("button")
+      ?.textContent.includes("Save changes"),
+  )
+  assert.match(await page.textContent("#source"), /Save changes/)
   await page.fill("#tune [name=label]", "Start <here> {{x}} & more")
   await page.selectOption("#tune [name=icon]", "★")
   const first = page.frameLocator("#preview").locator("button").first()
