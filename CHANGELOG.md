@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Synchronize corrected invoice filtering, booking quantities, limit counts, link targets and the Livewire preference view.
+- Keep the original text when a custom label contains only spaces.
+- Update esbuild to clear a development server advisory.
+
 - Refresh the collection previews and exercise step changes, title validation and allocation limits in the browser.
 
 Updated 55 examples and added browser checks for narrow layouts, navigation links, optional fields, delivery thresholds and live text previews.

@@ -124,6 +124,33 @@ export async function verifyCollections(browser, url, records) {
         .waitFor()
       await p.locator("#embed").evaluate((el) => el.remove())
     }
+    // Filtering invoices must leave the header alone and keep amounts aligned.
+    await p.setContent(docs["invoice-totals"][0])
+    for (const [status, total, rows] of [
+      ["Unpaid", "€420", 2],
+      ["Paid", "€180", 1],
+      ["All", "€600", 3],
+    ]) {
+      await p.selectOption("select", status)
+      assert.equal(await p.textContent("output"), "Total · " + total)
+      assert.equal(await p.locator("[data-paid]:visible").count(), rows)
+      assert(await p.locator(".intro strong").isVisible(), status)
+    }
+    // Stacked and inline links need a 24px target or equivalent spacing.
+    for (const r of records.filter((r) =>
+      ["Contents", "Complete page"].includes(r.group),
+    )) {
+      await p.setContent(docs[r.id][0])
+      const small = await p
+        .locator("nav a")
+        .evaluateAll((links) =>
+          links
+            .map((el) => el.getBoundingClientRect().height)
+            .filter((height) => height < 24),
+        )
+      assert.deepEqual(small, [], r.id)
+    }
+    await p.goto(url)
     await p.setViewportSize({ width: 1440, height: 940 })
     for (const [id, example] of [
       ["software-pages", "software-pages-relay-notes-complete-page"],
