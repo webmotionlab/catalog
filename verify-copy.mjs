@@ -25,7 +25,7 @@ export async function verifyCopies(browser, records, variants) {
       const r = records[i]
       assert(snippet.includes("@scope (.wml-" + r.id + ")"), r.id)
       assert(!snippet.includes("data-night"), r.id)
-      assert(!snippet.includes("<main>"), r.id)
+      assert.doesNotMatch(snippet, /<\/?main\b/i, r.id)
       assert.doesNotMatch(
         snippet,
         /\b(?:summary|button|a): focus-visible/,
