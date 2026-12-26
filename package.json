@@ -10,7 +10,7 @@
     "start": "vite --host 127.0.0.1",
     "build": "vite build",
     "pretest": "node bundle.mjs",
-    "test": "node verify-formats.mjs && node verify.mjs"
+    "test": "node verify-discovery.mjs && node verify-formats.mjs && node verify.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4",

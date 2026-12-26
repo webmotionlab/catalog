@@ -4,6 +4,12 @@ A local workshop for developers comparing ways to build the same interface. [Bro
 
 ![Desktop library](docs/library.png)
 
+## Discover and compare
+
+Choose **Discover & compare** to browse five design styles, the newest collection release, or the last 40 examples opened in this browser. Add two examples to Compare for interactive previews. Narrow screens stack them vertically.
+
+Open any example and choose **Collect** to create a named collection or change membership. Remove all entries to delete a collection. Collections, history and comparison choices stay in local browser storage. Clearing browser data removes them. Permalinks share only the example.
+
 ## Browse by task
 
 | Category | Topics |

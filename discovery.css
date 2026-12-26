@@ -1,0 +1,88 @@
+#discoverOpen {
+  margin-block: 4px 16px;
+  color: var(--purple);
+}
+#discover {
+  width: min(96vw, 1140px);
+  background: var(--panel);
+  color: var(--fg);
+  padding: clamp(14px, 3vw, 32px);
+}
+.discoverBar,
+.discoverTabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.discoverBar {
+  justify-content: space-between;
+}
+.discoverBar h2 {
+  margin: 0;
+  outline: none;
+}
+.discoverTabs button,
+.discoverTabs input {
+  max-width: 100%;
+  height: auto;
+  min-height: 38px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+}
+.discoverTabs input {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+}
+.discoverTabs button[aria-pressed="true"] {
+  color: var(--purple);
+  background: var(--tint);
+  border-color: currentColor;
+}
+.discoverList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 22px;
+}
+.discoverList section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.discoverList h4 {
+  margin: 14px 0;
+}
+.discoverList p {
+  color: var(--dim);
+  font-size: 14px;
+  flex: 1;
+}
+.discoverPreview {
+  height: 240px;
+  background: var(--quiet);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.discoverPreview iframe {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.comparing {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+.comparing .discoverPreview {
+  height: 52dvh;
+}
+#discover h3 {
+  overflow-wrap: anywhere;
+}

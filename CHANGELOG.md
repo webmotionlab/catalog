@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare two interactive examples, explore style collections, and organize personal collections and recent history locally. Motion permalinks now focus the selected card.
+
 - Refresh the collection previews and exercise step changes, title validation and allocation limits in the browser.
 
 Updated 55 examples and added browser checks for narrow layouts, navigation links, optional fields, delivery thresholds and live text previews.

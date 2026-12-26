@@ -1,3 +1,4 @@
+import { discovery } from "./discovery.js"
 import { matrix, playground, syncPlaygrounds } from "./designer.js"
 import {
   siteTheme,
@@ -76,6 +77,12 @@ function persist(key, value) {
     $("storage").textContent = "Storage unavailable. Changes last until reload."
   }
 }
+const discover = discovery(
+  readPreference,
+  persist,
+  show,
+  () => reduced || preference.matches,
+)
 const previous = readPreference("saved")
 const saved = new Set(
   Array.isArray(previous)
@@ -208,10 +215,15 @@ function revealCurrent() {
 function followExample() {
   const anchor = location.hash.split("/")[1]
   if (!anchor) return
-  const row = Array.from(document.querySelectorAll(".example")).find(
+  const row = Array.from(document.querySelectorAll(".example, .card")).find(
     (el) => el.dataset.id === anchor,
   )
   if (!row) return
+  if (row.classList.contains("card")) {
+    row.querySelector(".meta button").focus({ preventScroll: true })
+    row.scrollIntoView({ block: "center" })
+    return
+  }
   const jump = () => {
     if (!row.isConnected || location.hash.split("/")[1] !== anchor) return
     row.querySelector("h2").focus({ preventScroll: true })
@@ -359,6 +371,7 @@ document.onkeydown = (e) => {
     !e.altKey &&
     !e.isComposing &&
     !$("modal").open &&
+    !$("discover").open &&
     document.activeElement !== $("query")
   ) {
     e.preventDefault()
@@ -1246,6 +1259,7 @@ function show(
  <button class="primary" id="copy">Copy code</button></div>
  <p id="note"></p><pre tabindex="0"><code id="source"></code></pre><output id="feedback"></output>
  <p>Original example · MIT · v0.1.0 · <a id="origin" target="_blank" rel="noopener">Source &amp; installation ↗</a></p></div></div>`
+  if (!globalOnly) discover(r, $("detail"))
   const frame = $("preview")
   watchFrame(frame)
   if (!supportsPreviewTheme()) {
