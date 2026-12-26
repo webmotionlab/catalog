@@ -1,4 +1,8 @@
 # Release notes
+## Development preview
+- Add local developer tools, discovery refinements, example registry, templates, AI integration and a motion studio.
+
+
 
 ## Unreleased
 

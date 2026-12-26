@@ -10,3 +10,8 @@ vendor/
 *.zip
 .env
 .env.*
+
+public/r/
+public/webmotionlab.json
+public/llms.txt
+public/templates/

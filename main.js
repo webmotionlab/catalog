@@ -1,3 +1,4 @@
+import { editor } from "./editor.js"
 import { discovery } from "./discovery.js"
 import { matrix, playground, syncPlaygrounds } from "./designer.js"
 import {
@@ -1260,6 +1261,8 @@ function show(
  <p id="note"></p><pre tabindex="0"><code id="source"></code></pre><output id="feedback"></output>
  <p>Original example · MIT · v0.1.0 · <a id="origin" target="_blank" rel="noopener">Source &amp; installation ↗</a></p></div></div>`
   if (!globalOnly) discover(r, $("detail"))
+  if (!globalOnly)
+    editor($("detail").querySelector(".export"), r, variants, () => getStyle())
   const frame = $("preview")
   watchFrame(frame)
   if (!supportsPreviewTheme()) {

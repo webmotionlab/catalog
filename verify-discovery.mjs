@@ -77,9 +77,31 @@ try {
     await click("Open")
     await page.waitForSelector("#close:focus")
     const modal = page.locator("#modal")
+    await modal.locator(".workshop summary").click()
+    const sandbox = modal.frameLocator(".workshop iframe")
+    await modal.locator(".workshop textarea").fill("<button>Updated</button>")
+    await page.waitForFunction(() =>
+      document
+        .querySelector(".workshop iframe")
+        .srcdoc.endsWith("<button>Updated</button>"),
+    )
+    await sandbox.getByText("Updated").waitFor()
+    assert.equal(
+      await modal
+        .locator(".workshop iframe")
+        .evaluate((f) => f.contentDocument),
+      null,
+    )
+    await click("Reset to current design", modal)
+    await modal.locator(".workshop input").fill("login form")
+    assert.match(
+      await modal.locator(".suggestions a").first().getAttribute("href"),
+      /demo-login/,
+    )
+    await modal.locator(".workshop summary").click()
     const oldTitle = await modal.locator("#modal-title").textContent()
     await modal
-      .locator(".discoverTabs")
+      .locator(":scope > #detail > .discoverTabs")
       .last()
       .locator("button")
       .first()
@@ -97,6 +119,20 @@ try {
     const url = await link.getAttribute("href")
     await link.click()
     await page.waitForURL("**/" + url)
+    await page.goto(server.resolvedUrls.local[0] + "#gestures")
+    for (const id of ["lift", "swing", "pulse"]) {
+      await page
+        .locator("[data-id=" + id + "] .meta button:first-child")
+        .click()
+      await modal.locator(".workshop summary").click()
+      const button = sandbox.locator("button")
+      await button.waitFor()
+      await button.evaluate((el) => {
+        if (typeof el.onclick !== "function") throw Error("Engine not loaded")
+        el.click()
+      })
+      await page.click("#close")
+    }
     assert.deepEqual(errors, [])
     await page.close()
     console.log(width, "passed")

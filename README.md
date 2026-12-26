@@ -97,3 +97,26 @@ Test long labels, keyboard navigation, forced colors, 200% zoom, touch, RTL and 
 The three-stroke mark, violet focus accents and quiet workshop surfaces frame independent scenes. Each example owns its typography and color. The shell uses system fonts and inline icons. No remote font service, image CDN or analytics. The GitHub link identifies the destination. Original work is MIT. Keep the notice with substantial copies. Motion and Anime.js use MIT. GSAP uses [separate terms](https://gsap.com/standard-license/). Review third-party distribution terms before shipping a site or bundle.
 
 [Research and tradeoffs](RESEARCH.md) · [Contributing and support](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [License](LICENSE)
+
+## Local tools
+
+Run `npm ci` and `npm run build` in the catalog checkout. Requires Node 24. From any working directory use the absolute path to wml.mjs.
+
+    node /path/to/catalog/wml.mjs search "a login form"
+    node /path/to/catalog/wml.mjs get primary
+    node /path/to/catalog/wml.mjs add disclosure
+    node /path/to/catalog/wml.mjs compose hero pricing disclosure
+
+Add and compose create new directories. Serve the result over HTTP. The three engine examples need their matching ES modules. Review engine licenses before distributing. Search ranks keyword and synonym matches locally. The source byte count excludes engine and framework runtimes.
+
+The build provides /webmotionlab.json, /llms.txt and /r/{id}.json. Registry files use the [shadcn registry:file format](https://ui.shadcn.com/docs/registry/registry-item-json) for HTML fragments. External engine imports require a bundler or import map. Files are generated from the same sources as the catalog.
+
+For local AI clients register the stdio command `node` with arguments `["/absolute/path/to/catalog/wml.mjs","mcp"]`. The [MCP server](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle) provides search, get_example and compose. No client credentials are needed. Copy skills/webmotionlab into your project's .agents/skills (Codex) or .claude/skills (Claude Code) and register the server as webmotionlab. The skill guides the client through selection and adaptation. No model is embedded.
+
+In an expanded preview, open Live editor & export for sandboxed web source editing, prompt copy and [CodePen prefill](https://blog.codepen.io/documentation/prefill/). Drafts reset when you close the example. Reset to current design reapplies customization. CodePen receives the draft only when you choose Open in CodePen. Avoid private data. Engine samples need local modules and have CodePen disabled.
+
+## Templates and motion studio
+
+The production build includes 140 downloadable HTML compositions at /templates/. Sample controls have independent state. Navigation in authentication templates simulates a sequence without account creation. Each page is a starting point for the application's own data, event handling and validation.
+
+At /studio/ edit the start, halfway and end positions, choose cubic Bézier or a damped spring, and scrub or play the result. Spring curves are corrected to settle at the specified duration. Export CSS, Web Animations, GSAP or Motion. The JS formats target a single mounted .sample element and expose dispose for teardown. Scroll mode follows document progress. The preview uses a smaller scroll region. Generated samples use 101 positions per animation. Respect reduced motion and test in the target application.

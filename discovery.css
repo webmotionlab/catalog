@@ -86,3 +86,44 @@
 #discover h3 {
   overflow-wrap: anywhere;
 }
+.workshop {
+  margin-block: 20px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.workshop summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.workshop textarea,
+.workshop iframe {
+  display: block;
+  width: 100%;
+  height: 315px;
+  margin-block: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.workshop textarea {
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  padding: 12px;
+  resize: vertical;
+  tab-size: 2;
+}
+.workshop input {
+  max-width: 100%;
+  padding: 10px;
+  font: inherit;
+  background: var(--quiet);
+  color: inherit;
+  border: 1px solid var(--line);
+}
+.suggestions a {
+  display: block;
+  padding: 8px;
+}

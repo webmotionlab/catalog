@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Motion studio · WebMotionLab</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color-scheme: light dark;
+        --ink: light-dark(#181733, #eeeafa);
+        --line: light-dark(#d5d4df, #494957);
+        --accent: light-dark(#5638dc, #bdafff);
+        background: light-dark(#fff, #171622);
+        color: var(--ink);
+        font: 16px/1.5 system-ui;
+        margin: 0;
+        padding: clamp(16px, 4vw, 48px);
+      }
+      body.dark {
+        color-scheme: dark;
+      }
+      body.light {
+        color-scheme: light;
+      }
+      main {
+        max-width: 1120px;
+        margin: auto;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 56px);
+        letter-spacing: -0.05em;
+        margin: 24px 0;
+      }
+      a {
+        color: inherit;
+      }
+      article {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+        gap: 32px;
+      }
+      section {
+        min-width: 0;
+      }
+      fieldset {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 18px 0;
+        padding: 12px 0;
+        min-width: 0;
+      }
+      legend {
+        font-weight: 700;
+        padding-right: 10px;
+      }
+      label {
+        display: block;
+        margin-bottom: 12px;
+      }
+      output {
+        float: right;
+        font-variant-numeric: tabular-nums;
+      }
+      input,
+      textarea {
+        width: 100%;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      input {
+        display: block;
+        height: 28px;
+      }
+      button,
+      select {
+        min-height: 44px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        border: 1px solid var(--line);
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      select {
+        background: Canvas;
+        color: CanvasText;
+      }
+      button:first-child {
+        background: var(--accent);
+        color: light-dark(white, #16122e);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-block: 16px;
+      }
+      #track {
+        height: 310px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: radial-gradient(var(--line) 1px, transparent 1px)
+          center/18px 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      #shape {
+        width: 58px;
+        height: 58px;
+        color: var(--accent);
+      }
+      #graph {
+        width: 100%;
+        height: 160px;
+        color: var(--accent);
+        border-bottom: 1px solid var(--line);
+      }
+      textarea {
+        height: 210px;
+        padding: 12px;
+        font: 13px/1.5 monospace;
+      }
+      #scroll {
+        height: 88px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        padding: 12px;
+      }
+      #scroll div {
+        height: 600px;
+        background: repeating-linear-gradient(
+          transparent 0 39px,
+          var(--line) 39px 40px
+        );
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 740px) {
+        article {
+          display: block;
+        }
+        #track {
+          height: 220px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">← WebMotionLab</a>
+      <h1>Motion studio</h1>
+      <article>
+        <section>
+          <div id="track">
+            <svg
+              id="shape"
+              viewBox="0 0 60 60"
+              aria-label="Animated sample"
+              role="img"
+            >
+              <rect width="60" height="60" rx="14" fill="currentColor" />
+              <path
+                d="M15 31h30M32 18l13 13-13 13"
+                fill="none"
+                stroke="#fff"
+                stroke-width="5"
+              />
+            </svg>
+          </div>
+          <div class="bar">
+            <button id="play">Play</button><button id="reset">Reset</button
+            ><span id="notice" role="status"></span>
+          </div>
+          <label
+            >Timeline <output id="time"></output
+            ><input type="range" min="0" max="1000" value="0" id="progress"
+          /></label>
+          <div id="scroll" tabindex="0" hidden aria-label="Scroll to scrub">
+            <div>Scroll here to preview</div>
+          </div>
+          <svg
+            id="graph"
+            viewBox="0 0 300 160"
+            preserveAspectRatio="none"
+            aria-label="Eased progress plotted against time"
+            role="img"
+          >
+            <path
+              stroke="currentColor"
+              opacity=".3"
+              stroke-dasharray="4 4"
+              d="M0 130L300 40"
+            />
+            <polyline
+              id="curve"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+            <circle id="dot" r="5" fill="currentColor" />
+          </svg>
+        </section>
+        <section>
+          <label
+            >Trigger
+            <select id="trigger">
+              <option>Playback</option>
+              <option>Scroll</option>
+            </select></label
+          >
+          <label
+            >Curve
+            <select id="mode">
+              <option>Bezier</option>
+              <option>Spring</option>
+            </select></label
+          >
+          <fieldset id="ease"><legend>Cubic Bézier</legend></fieldset>
+          <fieldset id="physics" hidden>
+            <legend>Damped spring · unit mass</legend>
+          </fieldset>
+          <fieldset id="keys"><legend>Horizontal keyframes</legend></fieldset>
+        </section>
+      </article>
+      <div class="bar">
+        <label
+          >Export
+          <select id="format">
+            <option>CSS</option>
+            <option>JavaScript</option>
+            <option>GSAP</option>
+            <option>Motion</option>
+          </select></label
+        ><button id="copy">Copy code</button
+        ><span id="feedback" role="status"></span>
+      </div>
+      <p>
+        Apply to <code>.sample</code>. Scripts run after the element mounts.
+        Call <code>dispose()</code> on unmount. Scroll exports follow the
+        document. CSS scroll timelines need browser support. GSAP and Motion
+        require their respective packages.
+      </p>
+      <textarea id="code" readonly aria-label="Exported animation"></textarea>
+    </main>
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>

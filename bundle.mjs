@@ -72,3 +72,5 @@ for (const [engine, name] of [
     outfile: "public/engines/" + engine + ".js",
   })
 }
+await import("./registry.mjs")
+await import("./templates.mjs")
